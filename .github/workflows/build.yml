@@ -1,0 +1,64 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04          # older glibc, so the Linux build loads on more distros
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S desktop -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build -j 4
+      - name: Test (CLAP test host)
+        run: HOME="$RUNNER_TEMP" ./build/clap-host-test build/out/Constellation.clap
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Constellation-Linux
+          path: |
+            build/out/Constellation.clap
+            build/out/Constellation.vst3
+
+  windows:
+    runs-on: ubuntu-22.04          # cross-compiled with MinGW-w64, like the release zips
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
+      - name: Configure
+        run: cmake -S desktop -B build-win -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=desktop/cmake/mingw-w64-x86_64.cmake
+      - name: Build
+        run: cmake --build build-win -j 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Constellation-Windows
+          path: |
+            build-win/out/VST3/Constellation.vst3
+            build-win/out/CLAP/Constellation.clap
+
+  windows-validate:
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Constellation-Windows
+          path: plugin
+      - name: Build Steinberg's VST3 validator
+        shell: bash
+        run: |
+          git clone --depth 1 --branch v3.8.0_build_66 https://github.com/steinbergmedia/vst3sdk
+          cd vst3sdk && git submodule update --init --depth 1 base pluginterfaces public.sdk cmake
+          rm -rf public.sdk/samples/vst-hosting/editorhost public.sdk/samples/vst-hosting/audiohost
+          cmake -S . -B build -DSMTG_ENABLE_VSTGUI_SUPPORT=OFF -DSMTG_ADD_VST3_PLUGINS_SAMPLES=OFF -DSMTG_RUN_VST_VALIDATOR=OFF -DSMTG_CREATE_PLUGIN_LINK=OFF
+          cmake --build build --config Release --target validator
+      - name: Validate Constellation.vst3 on Windows
+        shell: bash
+        run: |
+          V=$(find vst3sdk/build -name validator.exe | head -1)
+          P=$(find plugin -type d -name Constellation.vst3 | head -1)
+          "$V" "$P"

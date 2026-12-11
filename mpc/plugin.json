@@ -1,0 +1,17 @@
+{
+  "name": "Constellation",
+  "manufacturer": "ECHOSCAPE",
+  "version": "1.1.1",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "ECst",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/constellation-arm32.so",
+  "file64": "VST/constellation-arm64.so",
+  "description": "Constellation: one-shot randomiser. Eight slots of one-shots (32 built-in, your WAVs, or saved projects' sample pools); every note can pick a different slot. Pick modes, per-note variation, 16-step arpeggiator, filter, motion and a full FX chain.",
+  "author": "ECHOSCAPE",
+  "url": "https://www.thumpermusic.us/",
+  "license": "MIT"
+}

@@ -1,0 +1,1 @@
+Put Pluck one-shots (.wav) in this folder. Sub-folders are fine. Constellation detects each sound's pitch when it loads.

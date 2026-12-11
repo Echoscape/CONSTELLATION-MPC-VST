@@ -1,0 +1,1342 @@
+{
+ "kit": {
+  "theme": "mpc-red",
+  "accent": "ff8a5cff"
+ },
+ "qlinkGroups": "rows",
+ "pages": [
+  {
+   "name": "SLOT 1",
+   "controls": [
+    {
+     "param": "S1 Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "S1 Sound",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S1 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S1 Weight",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S1 Level",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S1 Pan",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S1 Tune",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S1 Fine",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S1 Root",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S1 Start",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S1 Reverse",
+     "widget": "switch"
+    },
+    {
+     "param": "S1 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S1 Info",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "SLOT 2",
+   "controls": [
+    {
+     "param": "S2 Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "S2 Sound",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S2 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S2 Weight",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S2 Level",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S2 Pan",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S2 Tune",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S2 Fine",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S2 Root",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S2 Start",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S2 Reverse",
+     "widget": "switch"
+    },
+    {
+     "param": "S2 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S2 Info",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "SLOT 3",
+   "controls": [
+    {
+     "param": "S3 Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "S3 Sound",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S3 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S3 Weight",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S3 Level",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S3 Pan",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S3 Tune",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S3 Fine",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S3 Root",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S3 Start",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S3 Reverse",
+     "widget": "switch"
+    },
+    {
+     "param": "S3 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S3 Info",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "SLOT 4",
+   "controls": [
+    {
+     "param": "S4 Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "S4 Sound",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S4 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S4 Weight",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S4 Level",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S4 Pan",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S4 Tune",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S4 Fine",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S4 Root",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S4 Start",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S4 Reverse",
+     "widget": "switch"
+    },
+    {
+     "param": "S4 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S4 Info",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "SLOT 5",
+   "controls": [
+    {
+     "param": "S5 Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "S5 Sound",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S5 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S5 Weight",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S5 Level",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S5 Pan",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S5 Tune",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S5 Fine",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S5 Root",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S5 Start",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S5 Reverse",
+     "widget": "switch"
+    },
+    {
+     "param": "S5 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S5 Info",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "SLOT 6",
+   "controls": [
+    {
+     "param": "S6 Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "S6 Sound",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S6 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S6 Weight",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S6 Level",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S6 Pan",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S6 Tune",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S6 Fine",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S6 Root",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S6 Start",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S6 Reverse",
+     "widget": "switch"
+    },
+    {
+     "param": "S6 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S6 Info",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "SLOT 7",
+   "controls": [
+    {
+     "param": "S7 Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "S7 Sound",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S7 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S7 Weight",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S7 Level",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S7 Pan",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S7 Tune",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S7 Fine",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S7 Root",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S7 Start",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S7 Reverse",
+     "widget": "switch"
+    },
+    {
+     "param": "S7 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S7 Info",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "SLOT 8",
+   "controls": [
+    {
+     "param": "S8 Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "S8 Sound",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S8 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S8 Weight",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S8 Level",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S8 Pan",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S8 Tune",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S8 Fine",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "S8 Root",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S8 Start",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S8 Reverse",
+     "widget": "switch"
+    },
+    {
+     "param": "S8 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S8 Info",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "PICK",
+   "controls": [
+    {
+     "param": "Pick Mode",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Change Every",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Stack",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Change Chance",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Freeze",
+     "widget": "switch"
+    },
+    {
+     "param": "Preset",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "S1 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S2 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S3 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S4 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S5 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S6 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S7 On",
+     "widget": "switch"
+    },
+    {
+     "param": "S8 On",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "VARY",
+   "controls": [
+    {
+     "param": "Rnd Pitch",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Rnd Octave",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Octave Range",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Rnd Level",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Rnd Pan",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Rnd Start",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Rnd Reverse",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Rnd Filter",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "VARY 2",
+   "controls": [
+    {
+     "param": "Rnd Attack",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Rnd Decay",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Rnd Timing",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Ratchet Chance",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Ratchet Rate",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Ratchet Count",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Rnd Delay Throw",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Rnd Crush",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Rnd Glide",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "DICE",
+   "controls": [
+    {
+     "param": "Dice Slots",
+     "widget": "switch"
+    },
+    {
+     "param": "Dice Variation",
+     "widget": "switch"
+    },
+    {
+     "param": "Dice FX",
+     "widget": "switch"
+    },
+    {
+     "param": "Dice All",
+     "widget": "switch"
+    },
+    {
+     "param": "Dice Amount",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Dice Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Dice Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Fine Tune",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "S1 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S2 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S3 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S4 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S5 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S6 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S7 Lock",
+     "widget": "switch"
+    },
+    {
+     "param": "S8 Lock",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "VOICE",
+   "controls": [
+    {
+     "param": "Voice Mode",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Polyphony",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Glide",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Attack",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Decay",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Sustain",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Release",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Velocity",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Transpose",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Bend Range",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Key Track",
+     "widget": "switch"
+    },
+    {
+     "param": "Start Fade",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Level",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "FILTER",
+   "controls": [
+    {
+     "param": "Filter Type",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Cutoff",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Resonance",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Filter Env",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Filter Attack",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Filter Decay",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Filter Key",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Filter Vel",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Filter Drive",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "MOTION",
+   "controls": [
+    {
+     "param": "LFO Shape",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "LFO Sync",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "LFO Rate",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "LFO > Cutoff",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Vibrato",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Vib Rate",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Vib Delay",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Tremolo",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Trem Rate",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Auto Pan",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Pan Rate",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "ARP",
+   "controls": [
+    {
+     "param": "Arp On",
+     "widget": "switch"
+    },
+    {
+     "param": "Arp Mode",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Rate",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Octaves",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Arp Gate",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Arp Swing",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Arp Latch",
+     "widget": "switch"
+    },
+    {
+     "param": "Arp Steps",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Arp Accent",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Arp Ratchet",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Arp New Slot",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "PATTERN",
+   "controls": [
+    {
+     "param": "Arp Step 1",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 2",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 3",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 4",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 5",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 6",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 7",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 8",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 9",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 10",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 11",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 12",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 13",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 14",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 15",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Step 16",
+     "widget": "knob",
+     "overlay": "menu"
+    }
+   ]
+  },
+  {
+   "name": "DRIVE",
+   "controls": [
+    {
+     "param": "Drive",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Drive Type",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Drive Tone",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Drive Mix",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Crush Bits",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Crush Rate",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Crush Mix",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "CHORUS",
+   "controls": [
+    {
+     "param": "Chorus Mode",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Chorus Rate",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Chorus Depth",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Chorus Fdbk",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Chorus Mix",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Chorus Width",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "PHASER",
+   "controls": [
+    {
+     "param": "Phaser Rate",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Phaser Depth",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Phaser Fdbk",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Phaser Center",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Phaser Poles",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Phaser Mix",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "DELAY",
+   "controls": [
+    {
+     "param": "Delay Sync",
+     "widget": "switch"
+    },
+    {
+     "param": "Delay Time",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Delay Ms",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Delay Fdbk",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Delay Tone",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Delay Ping-Pong",
+     "widget": "switch"
+    },
+    {
+     "param": "Delay Spread",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Delay Mix",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "REVERB",
+   "controls": [
+    {
+     "param": "Reverb Size",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Reverb Damp",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Reverb Bright",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Reverb Pre",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Reverb Width",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Reverb Mix",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  },
+  {
+   "name": "MASTER",
+   "controls": [
+    {
+     "param": "Space",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Width",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Low Cut",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "High Cut",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Limiter",
+     "widget": "switch"
+    },
+    {
+     "param": "Output",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "XY Strip",
+     "widget": "knob",
+     "polarity": "unipolar"
+    },
+    {
+     "param": "Strip Path",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Preset",
+     "widget": "knob",
+     "polarity": "unipolar"
+    }
+   ]
+  }
+ ],
+ "style": {
+  "background": "ff0a0818",
+  "text": "fff0f0ff",
+  "muted": "ffa8a0d8"
+ }
+}

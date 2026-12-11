@@ -1,0 +1,9 @@
+build*/
+/out/
+*.o
+*.so
+*.dll
+*.dylib
+__pycache__/
+.DS_Store
+mpc/build/
