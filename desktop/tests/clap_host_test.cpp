@@ -7,6 +7,7 @@
 #include <clap/clap.h>
 
 #include <dlfcn.h>
+#include <unistd.h>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -79,7 +80,10 @@ struct Inst
     const clap_plugin_params_t* params = nullptr;
     const clap_plugin_state_t* state = nullptr;
     std::vector<float> L, R; float* ch[2];
-    clap_audio_buffer_t out{};
+    std::vector<float> IL, IR; float* ich[2];
+    clap_audio_buffer_t out{}, inBuf{};
+    bool hasInput = false;
+    double phase = 0.0;
     clap_event_transport_t tr{};
     int64_t steady = 0;
 
@@ -95,6 +99,10 @@ struct Inst
         CHECK(p->start_processing(p), "start_processing");
         L.assign(BLOCK, 0); R.assign(BLOCK, 0); ch[0] = L.data(); ch[1] = R.data();
         out.data32 = ch; out.channel_count = 2;
+        IL.assign(BLOCK, 0); IR.assign(BLOCK, 0); ich[0] = IL.data(); ich[1] = IR.data();
+        inBuf.data32 = ich; inBuf.channel_count = 2;
+        if (auto* ap = (const clap_plugin_audio_ports_t*)p->get_extension(p, CLAP_EXT_AUDIO_PORTS))
+            hasInput = ap->count(p, true) > 0;
         tr.header = { sizeof(tr), 0, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_TRANSPORT, 0 };
         tr.flags = CLAP_TRANSPORT_HAS_TEMPO | CLAP_TRANSPORT_IS_PLAYING | CLAP_TRANSPORT_HAS_BEATS_TIMELINE | CLAP_TRANSPORT_HAS_TIME_SIGNATURE;
         tr.tempo = 120; tr.tsig_num = 4; tr.tsig_denom = 4;
@@ -110,6 +118,19 @@ struct Inst
             clap_process_t pr{};
             pr.steady_time = steady; pr.frames_count = BLOCK; pr.transport = &tr;
             pr.audio_outputs = &out; pr.audio_outputs_count = 1;
+            if (hasInput)
+            {   // effects get a test signal: a saw chord pumped by a four-on-the-floor kick
+                for (uint32_t i = 0; i < BLOCK; ++i)
+                {
+                    const double t = (steady + i) / SR, beat = std::fmod(t * 2.0, 1.0);
+                    double v = 0;
+                    for (double f : { 130.81, 164.81, 196.0, 246.94 }) v += 0.09 * (2.0 * std::fmod(t * f, 1.0) - 1.0);
+                    v *= 0.35 + 0.65 * std::min(1.0, beat * 4.0);
+                    v += 0.6 * std::exp(-beat * 18.0) * std::sin(6.2831853 * 52.0 * t);
+                    IL[i] = (float)v; IR[i] = (float)(v * 0.97);
+                }
+                pr.audio_inputs = &inBuf; pr.audio_inputs_count = 1;
+            }
             InEvents empty;
             pr.in_events = b == 0 ? &in.list : &empty.list;
             pr.out_events = outEv ? &outEv->list : &dummy.list;
@@ -179,6 +200,8 @@ int main(int argc, char** argv)
             }
             a.run(e, 1, nullptr);
         }
+        // some plugins apply presets on a worker thread with a wall-clock debounce: give it real time
+        for (int k = 0; k < 3; ++k) { usleep(250000); InEvents idle; a.run(idle, 8, nullptr); }
         { InEvents idle; a.run(idle, (int)(2.3 * SR / BLOCK), nullptr); }   // visuals hold for 2 s after a load
         const int chord[] = { 60, 64, 67, 71, 72, 76 };
         for (int k : chord) { InEvents on; on.note(CLAP_EVENT_NOTE_ON, k, 0.85); a.run(on, (int)(0.09 * SR / BLOCK), nullptr); }
@@ -187,7 +210,7 @@ int main(int argc, char** argv)
             clap_param_info_t info; a.params->get_info(a.p, i, &info);
             double v; a.params->get_value(a.p, info.id, &v);
             char txt[128]; a.params->value_to_text(a.p, info.id, v, txt, sizeof(txt));
-            std::printf("P\t%u\t%g\t%s\t%s\n", info.id, v, txt, info.name);
+            std::printf("P\t%u\t%g\t%s\t%s\t%g\t%g\n", info.id, v, txt, info.name, info.min_value, info.max_value);
         }
         return 0;
     }

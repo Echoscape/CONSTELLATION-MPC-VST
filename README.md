@@ -79,7 +79,7 @@ Copy the result to the root of your MPC drive, or to `Documents/ECHOSCAPE/` for 
 | [`thumbnails/plugin-manager-1280x628.png`](thumbnails/plugin-manager-1280x628.png) | 1280 × 628 | Plugin Manager catalog screenshot |
 | [`thumbnails/mpc-tile-270x110.png`](thumbnails/mpc-tile-270x110.png) | 270 × 110 | MPC Instruments browser tile |
 
-The catalog screenshot is drawn from the plugin's real skin (`mpc/skins/TUI.json`), with every value filled in by the plugin itself (Chiptune Rush preset). To redraw both images after a skin change, see [`tools/render_screens.py`](tools/render_screens.py).
+The catalog screenshot is drawn from the plugin's real skin (`mpc/skins/TUI.json`), with every value filled in by the plugin itself (Chiptune Rush preset). To redraw both images after a skin change, run [`tools/render_screens.py`](tools/render_screens.py) on a dump from the test host (`clap-host-test Constellation.clap --dump 2 Cutoff=0.74 Space=0.42`).
 
 ## Building
 
@@ -133,6 +133,10 @@ Constellation is © ECHOSCAPE, released under the [MIT licence](LICENSE). It bui
 
 VST is a registered trademark of Steinberg Media Technologies GmbH. MPC is a trademark of inMusic Brands, Inc.
 
----
+## Support ECHOSCAPE
 
-More music and tools from ECHOSCAPE: **[www.thumpermusic.us](https://www.thumpermusic.us)**
+If you enjoy this, you can support ECHOSCAPE and find more music and plugins here:
+
+- **Website:** [www.thumpermusic.us](https://www.thumpermusic.us)
+- **Bandcamp:** [thumper1.bandcamp.com](https://thumper1.bandcamp.com/)
+- **Ko-fi:** [ko-fi.com/jamiestarrmusic](https://ko-fi.com/jamiestarrmusic)
