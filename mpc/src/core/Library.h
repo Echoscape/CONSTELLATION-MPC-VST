@@ -174,10 +174,14 @@ inline std::map<std::string, IndexEntry> readIndex (const std::string& rootDir)
 // categories of the 32 built-in one-shots
 inline int builtInCategory (int i)
 {
-    static const int c[32] = { catPluck, catBell, catLead, catLead, catLead, catLead, catPluck, catBell, catBell, catKeys, catKeys, catChord,
+    static const int c[48] = { catPluck, catBell, catLead, catLead, catLead, catLead, catPluck, catBell, catBell, catKeys, catKeys, catChord,
                                catPluck, catPluck, catGuitar, catVocal, catBass, catBass, catBell, catBell, catBell, catKeys, catBrass, catFX,
-                               catLead, catBell, catLead, catArp, catPluck, catChord, catKeys, catFX };
-    return (i >= 0 && i < 32) ? c[i] : catOther;
+                               catLead, catBell, catLead, catArp, catPluck, catChord, catKeys, catFX,
+                               // v1.2: 808 Boom/Punch/Dirty, Sub, Reese, Acid, Chip Bass, Grand Piano, Lo-fi Piano, Toy Piano,
+                               // Tubular Bell, Crystal Bell, Bright Pluck, Chip Lead, Chip Arp Major, Chip Bell
+                               catBass, catBass, catBass, catBass, catBass, catBass, catBass, catKeys, catKeys, catKeys,
+                               catBell, catBell, catPluck, catLead, catArp, catBell };
+    return (i >= 0 && i < 48) ? c[i] : catOther;
 }
 
 } // namespace cs

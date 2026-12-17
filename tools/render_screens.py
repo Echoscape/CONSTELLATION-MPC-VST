@@ -37,15 +37,21 @@ def argb(s):
     return tuple(int(s[i:i + 2], 16) for i in (2, 4, 6))
 
 
+NAMES = {}   # parameter index -> name (from the dump), for the kit controls' name labels
+
+
 def load_dump(path):
     """vals: the host-side value (real value for stepped params, 0..1 otherwise); texts: display text;
     norms: 0..1 position (for knobs)."""
     vals, texts, norms = {}, {}, {}
+    NAMES.clear()
     for line in open(path, encoding="utf-8"):
         p = line.rstrip("\n").split("\t")
         if len(p) >= 4 and p[0] == "P":
             i, v = int(p[1]), float(p[2])
             vals[i], texts[i] = v, p[3]
+            if len(p) >= 5:
+                NAMES[i] = p[4]
             lo, hi = (float(p[5]), float(p[6])) if len(p) >= 7 else (0.0, 1.0)
             norms[i] = (v - lo) / (hi - lo) if hi > lo else 0.0
     return vals, texts, norms
@@ -77,16 +83,33 @@ def render_tab(skins, tab_name, vals, texts, norms, fonts):
     im = Image.open(os.path.join(skins, bg)).convert("RGBA") if bg else Image.new("RGBA", (W, H), (6, 5, 12, 255))
     d = ImageDraw.Draw(im)
 
+    kit = {g(e, "key"): g(e, "value") for e in g(g(g(tui, "pageData"), "componentDefinitions"), "localComponentDefinitions")}
+    remap = {}
+
     def pidx(handle):
+        handle = remap.get(handle, handle)
+        if handle and handle.startswith("ResetOnGestureEnd/"):
+            handle = handle.split("/", 1)[1]
         return int(handle.split()[-1]) if handle and handle.startswith("Parameter") else None
 
     def img(name, size):
         return Image.open(os.path.join(skins, name)).convert("RGBA").resize(size, Image.LANCZOS)
 
-    for c in g(cd, "componentsData"):
+    def draw(comps, ox, oy):
+      for c in comps:
         cdata = g(c, "componentData")
         typ, dat = g(cdata, "type"), g(cdata, "data")
         x, y, w, h = [int(float(v)) for v in g(g(c, "bounds"), "bounds").split()]
+        x, y = x + ox, y + oy
+        if g(g(c, "bounds"), "whenVisible") == "WhenFocussed":
+            continue
+        if typ in kit:          # one of the kit's controls (knobUni, knobBi, knobUniMenu, toggle): draw its parts
+            saved = dict(remap)
+            for m in g(g(c, "handle remapping"), "map"):
+                remap[g(m, "key")] = g(m, "value")
+            draw(g(kit[typ], "componentsData"), x, y)
+            remap.clear(); remap.update(saved)
+            continue
         if typ == "Image":
             im.alpha_composite(img(g(dat, "image"), (w, h)), (x, y))
         elif typ == "Button":
@@ -117,6 +140,8 @@ def render_tab(skins, tab_name, vals, texts, norms, fonts):
             just = g(ts, "justification") or "left verticallyCentred"
             if g(dat, "type") == "Text":
                 txt = g(dat, "text") or ""
+            elif g(dat, "type") == "Name":
+                txt = NAMES.get(pidx(g(dat, "handleName")), "")
             else:
                 txt = texts.get(pidx(g(dat, "handleName")), "")
             if g(ts, "case") == "Upper":
@@ -133,6 +158,7 @@ def render_tab(skins, tab_name, vals, texts, norms, fonts):
             else:
                 tx = x
             d.text((tx, y + h / 2), txt, fill=colour, font=f, anchor="lm")
+    draw(g(cd, "componentsData"), 0, 0)
     return im.convert("RGB")
 
 

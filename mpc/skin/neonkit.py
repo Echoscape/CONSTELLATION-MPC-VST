@@ -76,6 +76,11 @@ def knob(name, handle, strip, frames, x, y, w, h):
     return entry(name, "Knob", data, bounds(x, y, w, h, focus="Yes"))
 
 
+def kit_knob(name, kind, handle, x, y, w=278, h=107):
+    """One of the kit's own controls (knobUni, knobBi, knobUniMenu, toggle), as gen_ui places them on generated pages."""
+    return entry(name, kind, O(("version", 1), ("handleName", "Data")), bounds(x, y, w, h, focus="Yes", hide=True), remap=[("Data", handle)])
+
+
 def value(name, handle, x, y, w, h, size=22, colour=WHITE, just="horizontallyCentred verticallyCentred"):
     return label_value(name, handle, x, y, w, h, size, argb(colour), just)
 
@@ -489,6 +494,7 @@ def build(project, sdk, pages, fn, custom, theme, make_images, dynamic=(), bipol
     params = data["params"]
     by = {p["name"]: p for p in params}
     idx = {p["name"]: p["index"] for p in params}
+    pages = [(n, [c for c in cs if c is not None]) for n, cs in pages]   # gaps (None) only matter to hand placement
     missing = [c for _, cs in pages for c in cs if c not in by]
     if missing:
         sys.exit("unknown parameters in pages: %s" % missing)

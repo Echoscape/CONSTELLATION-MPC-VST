@@ -12,13 +12,14 @@ By **ECHOSCAPE** · [www.thumpermusic.us](https://www.thumpermusic.us)
 
 ## What it does
 
-- **Eight slots ("planets")**, each holding a one-shot: one of the 32 built-in sounds, your own WAVs, or a sample from a saved MPC project's pool.
+- **Eight slots ("planets")**, each holding a one-shot: one of the 48 built-in sounds, your own WAVs, or a sample from a saved MPC project's pool.
 - **Sorted by sound type.** Every slot has a Category (Bass, Lead, Pluck, Pad, Keys, Bell, Chord, Arp, Brass, Strings, Guitar, Vocal, Synth, FX, Other). Pick "Pluck" and that slot only ever plays plucks.
 - **Always in key.** The pitch of every one-shot is measured, and the key in its file name is used as a cross-check. Every note is played from that measured pitch, so a C is a C whichever sound plays it.
 - **Pick modes, variation and dice.** Pick a new sound per note, per beat or per bar. Add random pitch, octave, level, pan, start, reverse, filter, timing, ratchets, delay throws and more. Dice buttons re-roll slots, variation and effects.
-- **16-step arpeggiator**, including chiptune trills and pattern lanes.
-- **Filter, motion and a full FX chain:** drive and bitcrusher, chorus, phaser, delay, reverb, width and a limiter.
-- **12 factory presets:** Galaxy Bells, Chiptune Rush, Hyperpop Sparkle, Slushwave Dream, PlugnB Keys, Future R&B Pluck, K-pop Bright Arp, Velocity Zones, Bar by Bar, Lo-fi Toybox, Stacked Nebula and Glitch Ratchets.
+- **16-step arpeggiator**, including chiptune trills and pattern lanes, with a **touch step sequencer**: two lanes of 8 blocks, tap to turn steps on and off or to cycle through step types.
+- **Mod matrix:** 8 routes from two LFOs, velocity, mod wheel, random, arp ramp, note or pitch bend to 49 knobs.
+- **Filter, motion and a full FX chain:** drive and bitcrusher, chorus, phaser, delay, reverb, width and a limiter. Every FX page has its own **FX Preset** knob.
+- **40 factory presets**, sorted by instrument type: Bass, 808, Piano, Keys, Bell, Pluck, Lead, Pad and Chip, plus the original 12 (Galaxy Bells, Chiptune Rush, Hyperpop Sparkle, Slushwave Dream, PlugnB Keys, Future R&B Pluck, K-pop Bright Arp, Velocity Zones, Bar by Bar, Lo-fi Toybox, Stacked Nebula, Glitch Ratchets).
 
 Demos, rendered by the plugin itself: [Chiptune arp](docs/audio/demo_chiptune_arp.mp3) · [Galaxy bells](docs/audio/demo_galaxy_bells.mp3) · [Hyperpop](docs/audio/demo_hyperpop.mp3)
 
@@ -26,9 +27,15 @@ Demos, rendered by the plugin itself: [Chiptune arp](docs/audio/demo_chiptune_ar
 
 | Platform | Formats | File |
 |---|---|---|
-| Windows 10/11 (64-bit) | VST3 + CLAP | [Constellation-1.1.1-Windows-VST3-CLAP.zip](dist/Constellation-1.1.1-Windows-VST3-CLAP.zip) |
-| Linux x86-64 (glibc 2.38+: Ubuntu 24.04, Fedora 39, Arch…) | CLAP + VST3 | [Constellation-1.1.1-Linux-CLAP-VST3.zip](dist/Constellation-1.1.1-Linux-CLAP-VST3.zip) |
-| Akai MPC (standalone) | MPC plugin | build from [`mpc/`](mpc/) with the MPC Plugin Builder SDK (see below) |
+| Akai MPC (standalone, MPC OS 3.10.1+) | MPC plugin | [Constellation-1.2.0-MPC.zip](dist/Constellation-1.2.0-MPC.zip) |
+| Windows 10/11 (64-bit) | VST3 + CLAP | [Constellation-1.2.0-Windows-VST3-CLAP.zip](dist/Constellation-1.2.0-Windows-VST3-CLAP.zip) |
+| Linux x86-64 (glibc 2.38+: Ubuntu 24.04, Fedora 39, Arch…) | CLAP + VST3 | [Constellation-1.2.0-Linux-CLAP-VST3.zip](dist/Constellation-1.2.0-Linux-CLAP-VST3.zip) |
+
+### Install on the MPC
+
+1. Unzip and copy the **`ECHOSCAPE - VST - Constellation`** folder into **`VST2 Plugins`** at the root of the MPC drive.
+2. Turn on plugins (Preferences > Enhancements) and restart the MPC.
+3. Load Constellation as a plugin instrument on a track.
 
 ### Install on Windows
 
@@ -44,6 +51,33 @@ mkdir -p ~/.clap ~/.vst3
 cp Constellation.clap ~/.clap/
 cp -r Constellation.vst3 ~/.vst3/
 ```
+
+## New in 1.2
+
+![The STEPS page](docs/images/steps.png)
+
+- **STEPS page (F5, 2nd tab).** The 16 arp steps as two lanes of 8 blocks. Each block shows the step type set on the PATTERN page (now the 3rd F5 tab), lights up as it plays, and dims past the pattern length.
+  - **Tap Mode On / Off:** a tap mutes or unmutes a step. An unmuted step comes back as the type it had.
+  - **Tap Mode Cycle:** each tap moves to the next type: Rest, On, Accent, Tie, Oct +, Oct -, Ratchet, Fifth.
+  - Tapping a step turns the arp on. Q1-Q16 turn the steps too.
+- **MOD and MOD 2 pages (F4, tabs 4 and 5).** 8 routes, each a Source, a Destination and a bipolar Amount.
+  - **Sources:** LFO A, LFO B, Velocity, Mod Wheel, Random (new value each note and each arp step), Arp Ramp, Note, Pitch Bend.
+  - **Destinations:** 49 knobs: filter, envelope, glide, vibrato, tremolo, auto pan, variation, arp gate / swing / accent, every FX amount, space, width, cuts, output and the 8 slot levels.
+  - Each LFO has Shape, Sync (free or tempo, 4 bars to 1/32) and Rate. Mods move the sound, not the knobs.
+- **FX Preset knob** on DRIVE (Warm Tube, Hard Clip, Wavefold, Bitcrush 8, Game Boy, Lo-fi Crunch, Blown Out), CHORUS (Classic, Ensemble, Jet Flanger, Tape Wobble, Wide Double, Slow Shimmer), PHASER (Classic, Slow Sweep, Fast Swirl, Deep Notch, Laser), DELAY (1/8 Ping-Pong, Dotted 8th, Quarter Echo, Slapback, Chip Echo, Dub Throw, Tape Wash) and REVERB (Room, Hall, Plate, Cathedral, Galaxy Space, Lo-fi Small). Turn it to load that effect's settings; "Manual" leaves the knobs alone.
+- **16 new built-in sounds:** 808 Boom, 808 Punch, 808 Dirty, Sub Bass, Reese Bass, Acid Bass, Chip Bass, Grand Piano, Lo-fi Piano, Toy Piano, Tubular Bell, Crystal Bell, Bright Pluck, Chip Lead, Chip Arp Major and Chip Bell. Basses are rendered low, so they stay full when played low.
+- **27 new presets by instrument type** (preset numbers 14-40; 1-13 are unchanged, so older projects open as before):
+  - **Bass:** Sub Deep, Reese Rumble, Acid Line, Pluck Groove
+  - **808:** Boom Glide, Punch Slide, Dirty Trap, Hyperpop Blown (legato glide for slides)
+  - **Piano / Keys:** Grand Room, Lo-fi Tape, Toy Box, Neo Soul EP
+  - **Bell:** Tubular Hall, Crystal Shimmer, Music Box Lullaby
+  - **Pluck:** Bright Stack, Koto Garden, Future Arp
+  - **Lead / Pad:** Sync Scream, Nebula Wash
+  - **Chip:** NES Hero Lead, Game Boy Arp, Boss Battle, 8-bit Bells, Arcade Bass, Pixel Trills, Overworld Theme
+
+| | |
+|---|---|
+| ![MOD page](docs/images/mod.png) | ![DRIVE page with its FX Preset knob](docs/images/fx-preset.png) |
 
 ## Your one-shots
 
@@ -68,7 +102,7 @@ Copy the result to the root of your MPC drive, or to `Documents/ECHOSCAPE/` for 
 ## Desktop version: good to know
 
 - **The same engine as the MPC.** The desktop plugins compile the MPC source unchanged and run it through a small bridge ([`desktop/bridge/clap_bridge.cpp`](desktop/bridge/clap_bridge.cpp)). Sounds, presets and saved state match the MPC version.
-- **Your DAW's own controls.** The desktop version uses your DAW's built-in plugin controls. The custom touch-screen skin is MPC-only for now. All 228 musical parameters are there and can be automated. The 32 display-only values that drive the MPC screen are hidden.
+- **Your DAW's own controls.** The desktop version uses your DAW's built-in plugin controls. The custom touch-screen skin is MPC-only for now. All 264 musical parameters are there and can be automated. The 64 display-only values that drive the MPC screen (and the step blocks' tap pads) are hidden.
 - **Tempo and transport** come from your DAW, so the arp, synced LFO and delay follow the song.
 - **The dice buttons** work as parameters. When they re-roll sounds, your DAW sees every change, so undo and automation pick them up.
 
@@ -85,7 +119,9 @@ The catalog screenshot is drawn from the plugin's real skin (`mpc/skins/TUI.json
 
 ### MPC
 
-With the [MPC Plugin Builder SDK](https://github.com/Echoscape/mpc-plugin-builder-sdk):
+`sh tools/package_mpc.sh` builds both MPC binaries with [zig](https://ziglang.org) (`pip install ziglang`) and packs `dist/Constellation-<version>-MPC.zip`.
+
+Or with the [MPC Plugin Builder SDK](https://github.com/Echoscape/mpc-plugin-builder-sdk):
 
 ```sh
 cp -r mpc <sdk>/plugins/constellation
@@ -115,14 +151,17 @@ cmake --build build-win
 ### Tests
 
 - **`build/clap-host-test build/out/Constellation.clap`** loads the plugin like a DAW would. It checks all 260 parameters and plays every built-in sound to confirm it lands on the played note. It also round-trips the saved state and checks that dice changes reach the host.
-- **Results for 1.1.1:**
-  - the test host passes;
-  - 57 of 60 pitched notes are in key (the misses are chord and laser sounds the pitch detector can't read);
-  - Steinberg's VST3 validator: 47 of 47 tests pass;
-  - the MPC build passes the SDK's `host_sim` on 20 of 20 seeds.
+- **`mpc/tests/v12_test.cpp`** plays all 40 presets and checks the FX presets, both tap modes, the step blocks' display and the mod matrix (LFO and velocity routes).
+- **Results for 1.2.0:**
+  - the test host passes (328 parameters);
+  - 86 of 89 pitched notes are in key across all 48 built-ins (the misses are chord and noise sounds the pitch detector can't read);
+  - `v12_test`, `engine_test` and `library_test` pass;
+  - the MPC binaries export only `VSTPluginMain` and need glibc 2.30 or older.
+- The 1.2 touch screens were checked as rendered images, not yet on MPC hardware.
 
 ## Changelog
 
+- **1.2:** STEPS touch step sequencer, 8-route mod matrix with two LFOs, an FX Preset knob on every FX page, 16 new built-in sounds (808s, basses, pianos, bells, chip) and 27 presets by instrument type. A ready-made MPC zip.
 - **1.1.1:** desktop VST3 and CLAP versions; store images. Fix: a new instance or a newly picked preset no longer pulls Cutoff down to 184 Hz and Space to 0% (the XY strip fired once at start-up).
 - **1.1:** sound categories per slot, a one-shot folder, pitch detection so every sound plays in key, and the one-shot organiser.
 - **1.0:** first release.

@@ -108,6 +108,71 @@ void findProjectPools (const std::string& dir, std::vector<std::pair<std::string
 
 struct Preset { const char* name; std::vector<std::pair<const char*, float>> values; };
 
+// v1.2: FX presets (one knob per FX page). Entry 0 is "Manual": picking it changes nothing.
+struct FxPreset { const char* name; std::vector<std::pair<const char*, float>> values; };
+const std::vector<std::vector<FxPreset>>& fxPresets()
+{
+    static const std::vector<std::vector<FxPreset>> v = {
+        { { "Manual", {} },
+          { "Clean", { { "Drive", 0 }, { "Crush Mix", 0 } } },
+          { "Warm Tube", { { "Drive", 30 }, { "Drive Type", 3 }, { "Drive Tone", 60 }, { "Drive Mix", 100 }, { "Crush Mix", 0 } } },
+          { "Hard Clip", { { "Drive", 45 }, { "Drive Type", 1 }, { "Drive Tone", 70 }, { "Drive Mix", 80 }, { "Crush Mix", 0 } } },
+          { "Wavefold", { { "Drive", 50 }, { "Drive Type", 2 }, { "Drive Tone", 55 }, { "Drive Mix", 70 }, { "Crush Mix", 0 } } },
+          { "Bitcrush 8", { { "Drive", 10 }, { "Drive Type", 0 }, { "Crush Bits", 8 }, { "Crush Rate", 22050 }, { "Crush Mix", 60 } } },
+          { "Game Boy", { { "Drive", 0 }, { "Crush Bits", 4 }, { "Crush Rate", 11025 }, { "Crush Mix", 70 } } },
+          { "Lo-fi Crunch", { { "Drive", 25 }, { "Drive Type", 3 }, { "Drive Tone", 40 }, { "Drive Mix", 100 }, { "Crush Bits", 10 }, { "Crush Rate", 16000 }, { "Crush Mix", 35 } } },
+          { "Blown Out", { { "Drive", 80 }, { "Drive Type", 2 }, { "Drive Tone", 80 }, { "Drive Mix", 100 }, { "Crush Bits", 12 }, { "Crush Mix", 25 } } } },
+        { { "Manual", {} },
+          { "Off", { { "Chorus Mix", 0 } } },
+          { "Classic", { { "Chorus Mode", 0 }, { "Chorus Rate", 0.6f }, { "Chorus Depth", 40 }, { "Chorus Fdbk", 0 }, { "Chorus Mix", 35 }, { "Chorus Width", 80 } } },
+          { "Ensemble", { { "Chorus Mode", 1 }, { "Chorus Rate", 0.4f }, { "Chorus Depth", 55 }, { "Chorus Fdbk", 0 }, { "Chorus Mix", 45 }, { "Chorus Width", 100 } } },
+          { "Jet Flanger", { { "Chorus Mode", 2 }, { "Chorus Rate", 0.15f }, { "Chorus Depth", 70 }, { "Chorus Fdbk", 70 }, { "Chorus Mix", 50 }, { "Chorus Width", 80 } } },
+          { "Tape Wobble", { { "Chorus Mode", 3 }, { "Chorus Rate", 5.5f }, { "Chorus Depth", 25 }, { "Chorus Fdbk", 0 }, { "Chorus Mix", 100 }, { "Chorus Width", 60 } } },
+          { "Wide Double", { { "Chorus Mode", 4 }, { "Chorus Rate", 0.3f }, { "Chorus Depth", 30 }, { "Chorus Fdbk", 0 }, { "Chorus Mix", 40 }, { "Chorus Width", 100 } } },
+          { "Slow Shimmer", { { "Chorus Mode", 1 }, { "Chorus Rate", 0.08f }, { "Chorus Depth", 80 }, { "Chorus Fdbk", 20 }, { "Chorus Mix", 40 }, { "Chorus Width", 100 } } } },
+        { { "Manual", {} },
+          { "Off", { { "Phaser Mix", 0 } } },
+          { "Classic", { { "Phaser Rate", 0.3f }, { "Phaser Depth", 50 }, { "Phaser Fdbk", 30 }, { "Phaser Center", 900 }, { "Phaser Poles", 2 }, { "Phaser Mix", 40 } } },
+          { "Slow Sweep", { { "Phaser Rate", 0.08f }, { "Phaser Depth", 80 }, { "Phaser Fdbk", 50 }, { "Phaser Center", 600 }, { "Phaser Poles", 3 }, { "Phaser Mix", 50 } } },
+          { "Fast Swirl", { { "Phaser Rate", 3 }, { "Phaser Depth", 60 }, { "Phaser Fdbk", 40 }, { "Phaser Center", 1500 }, { "Phaser Poles", 1 }, { "Phaser Mix", 40 } } },
+          { "Deep Notch", { { "Phaser Rate", 0.2f }, { "Phaser Depth", 90 }, { "Phaser Fdbk", -70 }, { "Phaser Center", 700 }, { "Phaser Poles", 4 }, { "Phaser Mix", 60 } } },
+          { "Laser", { { "Phaser Rate", 6 }, { "Phaser Depth", 40 }, { "Phaser Fdbk", 80 }, { "Phaser Center", 2500 }, { "Phaser Poles", 2 }, { "Phaser Mix", 35 } } } },
+        { { "Manual", {} },
+          { "Off", { { "Delay Mix", 0 } } },
+          { "1/8 Ping-Pong", { { "Delay Sync", 1 }, { "Delay Time", 5 }, { "Delay Fdbk", 35 }, { "Delay Tone", 60 }, { "Delay Ping-Pong", 1 }, { "Delay Spread", 40 }, { "Delay Mix", 22 } } },
+          { "Dotted 8th", { { "Delay Sync", 1 }, { "Delay Time", 6 }, { "Delay Fdbk", 40 }, { "Delay Tone", 55 }, { "Delay Ping-Pong", 0 }, { "Delay Spread", 30 }, { "Delay Mix", 25 } } },
+          { "Quarter Echo", { { "Delay Sync", 1 }, { "Delay Time", 8 }, { "Delay Fdbk", 45 }, { "Delay Tone", 50 }, { "Delay Ping-Pong", 0 }, { "Delay Spread", 20 }, { "Delay Mix", 22 } } },
+          { "Slapback", { { "Delay Sync", 0 }, { "Delay Ms", 90 }, { "Delay Fdbk", 10 }, { "Delay Tone", 70 }, { "Delay Ping-Pong", 0 }, { "Delay Spread", 10 }, { "Delay Mix", 25 } } },
+          { "Chip Echo", { { "Delay Sync", 1 }, { "Delay Time", 2 }, { "Delay Fdbk", 55 }, { "Delay Tone", 80 }, { "Delay Ping-Pong", 1 }, { "Delay Spread", 60 }, { "Delay Mix", 20 } } },
+          { "Dub Throw", { { "Delay Sync", 1 }, { "Delay Time", 8 }, { "Delay Fdbk", 75 }, { "Delay Tone", 30 }, { "Delay Ping-Pong", 1 }, { "Delay Spread", 50 }, { "Delay Mix", 30 } } },
+          { "Tape Wash", { { "Delay Sync", 1 }, { "Delay Time", 7 }, { "Delay Fdbk", 65 }, { "Delay Tone", 25 }, { "Delay Ping-Pong", 1 }, { "Delay Spread", 70 }, { "Delay Mix", 28 } } } },
+        { { "Manual", {} },
+          { "Off", { { "Reverb Mix", 0 } } },
+          { "Room", { { "Reverb Size", 1.2f }, { "Reverb Damp", 40 }, { "Reverb Bright", 55 }, { "Reverb Pre", 10 }, { "Reverb Width", 80 }, { "Reverb Mix", 18 } } },
+          { "Hall", { { "Reverb Size", 4 }, { "Reverb Damp", 30 }, { "Reverb Bright", 60 }, { "Reverb Pre", 30 }, { "Reverb Width", 100 }, { "Reverb Mix", 28 } } },
+          { "Plate", { { "Reverb Size", 2.2f }, { "Reverb Damp", 15 }, { "Reverb Bright", 80 }, { "Reverb Pre", 15 }, { "Reverb Width", 100 }, { "Reverb Mix", 24 } } },
+          { "Cathedral", { { "Reverb Size", 10 }, { "Reverb Damp", 25 }, { "Reverb Bright", 55 }, { "Reverb Pre", 60 }, { "Reverb Width", 100 }, { "Reverb Mix", 40 } } },
+          { "Galaxy Space", { { "Reverb Size", 14 }, { "Reverb Damp", 10 }, { "Reverb Bright", 85 }, { "Reverb Pre", 80 }, { "Reverb Width", 100 }, { "Reverb Mix", 45 } } },
+          { "Lo-fi Small", { { "Reverb Size", 0.6f }, { "Reverb Damp", 70 }, { "Reverb Bright", 30 }, { "Reverb Pre", 5 }, { "Reverb Width", 50 }, { "Reverb Mix", 20 } } } } };
+    return v;
+}
+const char* const kFxPresetParam[5] = { "Drive Preset", "Chorus Preset", "Phaser Preset", "Delay Preset", "Reverb Preset" };
+
+// v1.2: mod matrix
+constexpr int kModSlots = 8;
+const std::vector<std::string>& modSourceNames()
+{ static const std::vector<std::string> v = { "Off", "LFO A", "LFO B", "Velocity", "Mod Wheel", "Random", "Arp Ramp", "Note", "Pitch Bend" }; return v; }
+enum ModSource { msOff, msLfoA, msLfoB, msVelocity, msWheel, msRandom, msArpRamp, msNote, msBend };
+const std::vector<std::string>& modDestNames()
+{
+    static const std::vector<std::string> v = { "Cutoff", "Resonance", "Filter Env", "Filter Drive", "Attack", "Decay", "Release", "Level", "Glide",
+        "Vibrato", "Tremolo", "Auto Pan", "Rnd Pitch", "Rnd Octave", "Change Chance", "Ratchet Chance", "Arp Gate", "Arp Swing", "Arp Accent",
+        "Drive", "Drive Mix", "Crush Bits", "Crush Rate", "Crush Mix", "Chorus Rate", "Chorus Depth", "Chorus Mix", "Phaser Rate", "Phaser Depth",
+        "Phaser Center", "Phaser Mix", "Delay Fdbk", "Delay Tone", "Delay Mix", "Reverb Size", "Reverb Mix", "Space", "Width", "Low Cut", "High Cut",
+        "Output", "S1 Level", "S2 Level", "S3 Level", "S4 Level", "S5 Level", "S6 Level", "S7 Level", "S8 Level" };
+    return v;
+}
+
 } // namespace
 
 class Constellation : public mpc::Plugin
@@ -279,6 +344,46 @@ public:
             slotCat[s] = addParam (mpc::choiceParam (keep ("s" + std::to_string (s + 1) + "_category"), keep ("S" + std::to_string (s + 1) + " Category"), categoryNames(), 0));
         pDiceCat = addParam (mpc::choiceParam ("dice_category", "Dice Category", categoryNames(), 0));
         pFineTune = addParam (mpc::choiceParam ("fine_tune", "Fine Tune", { "Exact", "Semitone" }, 0));
+        // v1.2 (added last so older projects keep their parameter order): FX presets, step sequencer, mod matrix
+        static const char* const fxIds[5] = { "drive_preset", "chorus_preset", "phaser_preset", "delay_preset", "reverb_preset" };
+        for (int f = 0; f < 5; ++f)
+        {
+            std::vector<std::string> names;
+            for (const auto& fp : fxPresets()[(size_t) f]) names.push_back (fp.name);
+            pFxPre[f] = addParam (mpc::choiceParam (fxIds[f], kFxPresetParam[f], names, 0));
+        }
+        pStepMode = addParam (mpc::choiceParam ("step_tap_mode", "Step Tap Mode", { "On / Off", "Cycle" }, 0));
+        for (int i = 0; i < kArpSteps; ++i)
+        {
+            auto t = mpc::boolParam (keep ("step_tap_" + std::to_string (i + 1)), keep ("Step Tap " + std::to_string (i + 1)), false);
+            t.automatable = false;
+            pStepTap[i] = addParam (t);
+        }
+        for (int m = 0; m < kModSlots; ++m)
+        {
+            const std::string n = std::to_string (m + 1);
+            pModSrc[m] = addParam (mpc::choiceParam (keep ("mod" + n + "_src"), keep ("Mod " + n + " Source"), modSourceNames(), 0));
+            pModDst[m] = addParam (mpc::choiceParam (keep ("mod" + n + "_dst"), keep ("Mod " + n + " Dest"), modDestNames(), 0));
+            pModAmt[m] = addParam (mpc::floatParam (keep ("mod" + n + "_amt"), keep ("Mod " + n + " Amount"), -100, 100, 0, "%", 0));
+        }
+        for (int l = 0; l < 2; ++l)
+        {
+            const std::string L = l == 0 ? "A" : "B", id = l == 0 ? "a" : "b";
+            pMLfoShape[l] = addParam (mpc::choiceParam (keep ("mlfo_" + id + "_shape"), keep ("LFO " + L + " Shape"), lfoShapeNames(), 0));
+            pMLfoSync[l] = addParam (mpc::choiceParam (keep ("mlfo_" + id + "_sync"), keep ("LFO " + L + " Sync"), syncRateNames(), 0));
+            pMLfoRate[l] = addParam (mpc::logParam (keep ("mlfo_" + id + "_rate"), keep ("LFO " + L + " Rate"), 0.05f, 20, l == 0 ? 1.0f : 0.25f, "Hz", 2));
+        }
+        // the step blocks' display: frame = step type + 8 x (0 normal, 1 playing now, 2 past the pattern length)
+        for (int i = 0; i < kArpSteps; ++i)
+        {
+            std::vector<std::string> v; for (int k = 0; k < 24; ++k) v.push_back (std::to_string (k));
+            auto vp = mpc::choiceParam (keep ("vis_step_" + std::to_string (i + 1)), keep ("Vis Step " + std::to_string (i + 1)), v, 0);
+            vp.automatable = false;
+            pVisStep[i] = addParam (vp);
+        }
+        for (const auto& d : modDestNames()) destParam.push_back (paramIndex (d));
+        modOff.assign ((size_t) numParams(), 0.0f);
+        for (int& v : stepMem) v = asOn;
         for (int& v : lastVis) v = -1;
 
         // the sound list starts with the built-ins; the worker adds the drive's WAVs and project pools
@@ -320,9 +425,12 @@ public:
         // interleave with a project save / restore (sample loading still happens on the worker)
         if (const int d = diceReq.exchange (0)) { doDice (d); poke(); }
         if (const uint32_t c = catReq.exchange (0)) { pickFromCategories (c); poke(); }
+        if (const uint32_t f = fxReq.exchange (0)) applyFxPresets (f);
+        if (const uint32_t st = stepReq.exchange (0)) tapSteps (st);
         applyStrip();
-        fillParams();
         const auto& t = ctx.transport;
+        updateMod (n, t.valid && t.playing && t.ppqValid, t.ppqValid ? t.ppqPos : 0.0, (t.valid && t.tempoValid) ? t.bpm : 120.0);
+        fillParams();
         engine.setTransport (t.valid && t.playing && t.ppqValid, t.ppqValid ? t.ppqPos : 0.0, (t.valid && t.tempoValid) ? t.bpm : 120.0);
         int pos = 0;
         for (int e = 0; e < ctx.numMidiEvents; ++e)
@@ -330,11 +438,11 @@ public:
             const auto& ev = ctx.midi[e];
             const int at = std::clamp (ev.sampleOffset, 0, n);
             if (at > pos) { engine.process (L + pos, R + pos, at - pos); pos = at; }
-            if (ev.isNoteOn()) engine.noteOn (ev.note(), ev.velocity() / 127.0f);
+            if (ev.isNoteOn()) { engine.noteOn (ev.note(), ev.velocity() / 127.0f); lastVelocity = ev.velocity() / 127.0f; lastNote = (float) ev.note(); rndNow = rnd() * 2 - 1; }
             else if (ev.isNoteOff()) engine.noteOff (ev.note());
             else if (ev.isAllNotesOff()) engine.allNotesOff();
-            else if (ev.isPitchBend()) engine.pitchBend ((((ev.data[2] << 7) | ev.data[1]) - 8192) / 8192.0f);
-            else if (ev.isController() && ev.controller() == 1) engine.modWheel (ev.controllerValue() / 127.0f);
+            else if (ev.isPitchBend()) { bendNow = (((ev.data[2] << 7) | ev.data[1]) - 8192) / 8192.0f; engine.pitchBend (bendNow); }
+            else if (ev.isController() && ev.controller() == 1) { wheel = ev.controllerValue() / 127.0f; engine.modWheel (wheel); }
         }
         if (pos < n) engine.process (L + pos, R + pos, n - pos);
         for (int i = 0; i < n; ++i) { mOut[0].push (L[i]); mOut[1].push (R[i]); spec.push (L[i], R[i]); }
@@ -351,6 +459,8 @@ public:
             if (index == pDiceFx) { diceReq.fetch_or (4); return; }
             if (index == pDiceAll) { diceReq.fetch_or (8 | 1 | 2 | 4); return; }
         }
+        for (int f = 0; f < 5; ++f) if (index == pFxPre[f]) { if (! applying) fxReq.fetch_or (1u << f); return; }
+        if (plain >= 0.5f) for (int i = 0; i < kArpSteps; ++i) if (index == pStepTap[i]) { stepReq.fetch_or (1u << i); return; }
         for (int s = 0; s < kSlots; ++s) if (index == slot[s].sound) { slotDirty.fetch_or (1u << s); poke(); return; }
         for (int s = 0; s < kSlots; ++s) if (index == slotCat[s] && ! applying) { catReq.fetch_or (1u << s); return; }
     }
@@ -384,7 +494,7 @@ public:
     {
         std::lock_guard<std::mutex> l (workMutex);
         clock.holdFor (sr, 2.0);
-        presetReq.store (0); diceReq.store (0); catReq.store (0); diceGo.store (0); catGo.store (0);   // a restore wins over pending rolls
+        presetReq.store (0); diceReq.store (0); catReq.store (0); diceGo.store (0); catGo.store (0); fxReq.store (0); stepReq.store (0);   // a restore wins over pending rolls
         lastStrip = get (pStrip);                      // the restored Cutoff / Space win over the strip
         if (size < 4 || std::memcmp (d, "CST1", 4) != 0) return;
         size_t at = 4;
@@ -406,6 +516,16 @@ public:
     int catCount (int c) { return categorySize (c); }
     void waitIdle() { for (int i = 0; i < 200 && (slotDirty.load() || diceReq.load() || diceGo.load() || presetReq.load()); ++i) std::this_thread::sleep_for (std::chrono::milliseconds (10)); std::this_thread::sleep_for (std::chrono::milliseconds (60)); }
     int paramIndex (const std::string& name) { for (int i = 0; i < numParams(); ++i) if (param (i).name == name) return i; return -1; }
+    int presetCount() { return (int) presets().size(); }
+    std::string presetName (int i) { return presets()[(size_t) i].name; }
+    std::vector<std::string> unresolvedNames()
+    {
+        std::vector<std::string> bad;
+        for (const auto& p : presets()) for (const auto& kv : p.values) if (paramIndex (kv.first) < 0) bad.push_back (std::string (p.name) + ": " + kv.first);
+        for (const auto& l : fxPresets()) for (const auto& p : l) for (const auto& kv : p.values) if (paramIndex (kv.first) < 0) bad.push_back (std::string ("FX ") + p.name + ": " + kv.first);
+        for (size_t d = 0; d < destParam.size(); ++d) if (destParam[d] < 0) bad.push_back ("mod dest " + modDestNames()[d]);
+        return bad;
+    }
 
 private:
     static mpc::PluginInfo makeInfo()
@@ -414,7 +534,7 @@ private:
         info.name = "Constellation";
         info.vendor = "ECHOSCAPE";
         info.uniqueId = MPC_FOURCC ('E', 'C', 's', 't');
-        info.version = 1101;
+        info.version = 1200;
         info.isInstrument = true;
         info.numInputs = 0;
         info.numOutputs = 2;
@@ -462,7 +582,73 @@ private:
                                   { "Attack", 15 }, { "Release", 2000 }, { "Reverb Mix", 40 }, { "Reverb Size", 8 }, { "Chorus Mix", 25 }, { "Level", -6 } } },
             { "Glitch Ratchets", { { "S1 Sound", 24 }, { "S2 Sound", 32 }, { "S3 Sound", 28 }, { "S4 Sound", 4 }, { "S5 Sound", 17 }, { "Pick Mode", pmRandom },
                                    { "Ratchet Chance", 40 }, { "Ratchet Rate", 9 }, { "Ratchet Count", 4 }, { "Rnd Reverse", 20 }, { "Rnd Delay Throw", 25 }, { "Delay Mix", 10 }, { "Rnd Crush", 15 } } },
-            { "Init", {} } };
+            { "Init", {} },
+            // v1.2: presets by instrument type (built-ins 33-48 are new: 33 808 Boom 34 808 Punch 35 808 Dirty 36 Sub Bass 37 Reese Bass
+            // 38 Acid Bass 39 Chip Bass 40 Grand Piano 41 Lo-fi Piano 42 Toy Piano 43 Tubular Bell 44 Crystal Bell 45 Bright Pluck
+            // 46 Chip Lead 47 Chip Arp Major 48 Chip Bell)
+            { "Bass: Sub Deep", { { "S1 Sound", 36 }, { "S2 Sound", 18 }, { "Pick Mode", pmNoRepeat }, { "Voice Mode", 1 }, { "Glide", 40 },
+                                  { "Release", 180 }, { "Cutoff", 2400 }, { "Limiter", 1 } } },
+            { "Bass: Reese Rumble", { { "S1 Sound", 37 }, { "S2 Sound", 36 }, { "S2 Level", -8 }, { "Stack", 2 }, { "Voice Mode", 2 }, { "Glide", 60 },
+                                      { "Cutoff", 1400 }, { "Resonance", 20 }, { "Drive", 25 }, { "Drive Type", 3 }, { "Width", 120 },
+                                      { "Mod 1 Source", 1 }, { "Mod 1 Dest", 0 }, { "Mod 1 Amount", 22 }, { "LFO A Sync", 4 }, { "LFO A Shape", 1 } } },
+            { "Bass: Acid Line", { { "S1 Sound", 38 }, { "S2 Sound", 17 }, { "Pick Mode", pmRandom }, { "Arp On", 1 }, { "Arp Mode", amUp }, { "Arp Rate", 6 },
+                                   { "Arp Gate", 45 }, { "Filter Type", 1 }, { "Cutoff", 520 }, { "Resonance", 62 }, { "Filter Env", 55 }, { "Filter Decay", 220 },
+                                   { "Rnd Filter", 30 }, { "Delay Mix", 14 }, { "Delay Time", 6 }, { "Arp Step 3", asAccent }, { "Arp Step 7", asOctUp },
+                                   { "Arp Step 11", asAccent }, { "Arp Step 14", asTie }, { "Mod 1 Source", 6 }, { "Mod 1 Dest", 0 }, { "Mod 1 Amount", 18 } } },
+            { "Bass: Pluck Groove", { { "S1 Sound", 17 }, { "S2 Sound", 18 }, { "S3 Sound", 39 }, { "Pick Mode", pmRandom }, { "Release", 120 },
+                                      { "Filter Env", 30 }, { "Cutoff", 1800 }, { "Rnd Level", 20 }, { "Voice Mode", 1 } } },
+            { "808: Boom Glide", { { "S1 Sound", 33 }, { "Voice Mode", 2 }, { "Glide", 120 }, { "Decay", 4000 }, { "Release", 500 }, { "Drive", 10 },
+                                   { "Drive Type", 3 }, { "Low Cut", 25 }, { "Limiter", 1 } } },
+            { "808: Punch Slide", { { "S1 Sound", 34 }, { "Voice Mode", 2 }, { "Glide", 70 }, { "Release", 250 }, { "Drive", 20 }, { "Drive Type", 1 },
+                                    { "Low Cut", 28 }, { "Limiter", 1 } } },
+            { "808: Dirty Trap", { { "S1 Sound", 35 }, { "S2 Sound", 33 }, { "Pick Mode", pmRandom }, { "Voice Mode", 2 }, { "Glide", 90 }, { "Release", 400 },
+                                   { "Drive", 35 }, { "Drive Type", 3 }, { "Low Cut", 25 }, { "Limiter", 1 } } },
+            { "808: Hyperpop Blown", { { "S1 Sound", 35 }, { "S2 Sound", 34 }, { "Pick Mode", pmNoRepeat }, { "Voice Mode", 2 }, { "Glide", 150 }, { "Drive", 60 },
+                                       { "Drive Type", 2 }, { "Crush Mix", 20 }, { "Crush Bits", 10 }, { "Rnd Octave", 15 }, { "Octave Range", 2 }, { "Limiter", 1 },
+                                       { "Output", -3 } } },
+            { "Piano: Grand Room", { { "S1 Sound", 40 }, { "S2 Sound", 31 }, { "Pick Mode", pmNoRepeat }, { "Velocity", 90 }, { "Release", 600 },
+                                     { "Reverb Mix", 22 }, { "Reverb Size", 2.5f }, { "Rnd Level", 10 } } },
+            { "Piano: Lo-fi Tape", { { "S1 Sound", 41 }, { "S2 Sound", 31 }, { "S3 Sound", 11 }, { "Pick Mode", pmShuffle }, { "Crush Mix", 20 }, { "Crush Bits", 11 },
+                                     { "Vibrato", 6 }, { "Vib Rate", 0.8f }, { "Vib Delay", 0 }, { "High Cut", 6500 }, { "Rnd Pitch", 8 }, { "Reverb Mix", 20 } } },
+            { "Piano: Toy Box", { { "S1 Sound", 42 }, { "S2 Sound", 9 }, { "S3 Sound", 7 }, { "Pick Mode", pmRandom }, { "Rnd Octave", 10 }, { "Octave Range", 2 },
+                                  { "Delay Mix", 18 }, { "Delay Time", 6 }, { "Reverb Mix", 20 } } },
+            { "Keys: Neo Soul EP", { { "S1 Sound", 10 }, { "S2 Sound", 11 }, { "S3 Sound", 31 }, { "Pick Mode", pmNoRepeat }, { "Chorus Mix", 30 },
+                                     { "Phaser Mix", 15 }, { "Tremolo", 20 }, { "Trem Rate", 4.5f }, { "Reverb Mix", 18 }, { "Change Every", ceChord } } },
+            { "Bell: Tubular Hall", { { "S1 Sound", 43 }, { "S2 Sound", 26 }, { "Pick Mode", pmNoRepeat }, { "Release", 2500 }, { "Reverb Mix", 40 },
+                                      { "Reverb Size", 7 }, { "Reverb Pre", 40 } } },
+            { "Bell: Crystal Shimmer", { { "S1 Sound", 44 }, { "S2 Sound", 2 }, { "S3 Sound", 21 }, { "Pick Mode", pmShuffle }, { "Rnd Octave", 20 },
+                                         { "Octave Range", 2 }, { "Delay Mix", 25 }, { "Delay Time", 6 }, { "Reverb Mix", 35 }, { "Chorus Mix", 20 } } },
+            { "Bell: Music Box Lullaby", { { "S1 Sound", 9 }, { "S2 Sound", 21 }, { "S3 Sound", 48 }, { "S4 Sound", 42 }, { "Pick Mode", pmDrunk },
+                                           { "Rnd Pitch", 10 }, { "Tremolo", 10 }, { "Reverb Mix", 30 } } },
+            { "Pluck: Bright Stack", { { "S1 Sound", 45 }, { "S2 Sound", 13 }, { "S3 Sound", 1 }, { "Stack", 2 }, { "Pick Mode", pmShuffle },
+                                       { "Filter Env", 35 }, { "Cutoff", 3500 }, { "Delay Mix", 20 }, { "Reverb Mix", 15 } } },
+            { "Pluck: Koto Garden", { { "S1 Sound", 14 }, { "S2 Sound", 15 }, { "S3 Sound", 29 }, { "S4 Sound", 7 }, { "Pick Mode", pmDrunk },
+                                      { "Reverb Mix", 25 }, { "Delay Mix", 15 }, { "Rnd Pan", 40 } } },
+            { "Pluck: Future Arp", { { "S1 Sound", 45 }, { "S2 Sound", 1 }, { "S3 Sound", 13 }, { "Pick Mode", pmCycleUp }, { "Arp On", 1 }, { "Arp Mode", amUpDown },
+                                     { "Arp Rate", 6 }, { "Arp Octaves", 2 }, { "Delay Mix", 20 }, { "Delay Time", 6 },
+                                     { "Mod 1 Source", 1 }, { "Mod 1 Dest", 0 }, { "Mod 1 Amount", 25 }, { "LFO A Sync", 3 }, { "Cutoff", 5000 } } },
+            { "Lead: Sync Scream", { { "S1 Sound", 25 }, { "S2 Sound", 46 }, { "Pick Mode", pmNoRepeat }, { "Voice Mode", 2 }, { "Glide", 40 }, { "Vibrato", 15 },
+                                     { "Drive", 20 }, { "Delay Mix", 18 }, { "Delay Time", 6 } } },
+            { "Pad: Nebula Wash", { { "S1 Sound", 20 }, { "S2 Sound", 12 }, { "S3 Sound", 30 }, { "S4 Sound", 16 }, { "Stack", 2 }, { "Attack", 400 },
+                                    { "Release", 2500 }, { "Reverb Mix", 55 }, { "Reverb Size", 10 }, { "Chorus Mix", 35 }, { "Level", -6 },
+                                    { "Mod 1 Source", 2 }, { "Mod 1 Dest", 0 }, { "Mod 1 Amount", 18 }, { "LFO B Rate", 0.15f } } },
+            { "Chip: NES Hero Lead", { { "S1 Sound", 46 }, { "S2 Sound", 3 }, { "Pick Mode", pmNoRepeat }, { "Voice Mode", 1 }, { "Glide", 15 }, { "Release", 80 },
+                                       { "Delay Mix", 20 }, { "Delay Time", 5 }, { "Crush Mix", 20 }, { "Crush Bits", 8 } } },
+            { "Chip: Game Boy Arp", { { "S1 Sound", 47 }, { "S2 Sound", 4 }, { "S3 Sound", 5 }, { "Pick Mode", pmCycleUp }, { "Arp On", 1 }, { "Arp Mode", amUp },
+                                      { "Arp Rate", 9 }, { "Arp Octaves", 2 }, { "Arp Gate", 55 }, { "Release", 50 }, { "Crush Mix", 30 }, { "Crush Bits", 6 },
+                                      { "Crush Rate", 16000 } } },
+            { "Chip: Boss Battle", { { "S1 Sound", 3 }, { "S2 Sound", 39 }, { "S3 Sound", 46 }, { "S4 Sound", 5 }, { "Pick Mode", pmCycleUp }, { "Arp On", 1 },
+                                     { "Arp Mode", amTrill }, { "Arp Rate", 9 }, { "Arp Octaves", 2 }, { "Drive", 15 }, { "Drive Type", 1 }, { "Ratchet Chance", 20 },
+                                     { "Ratchet Rate", 9 }, { "Arp Step 4", asOctUp }, { "Arp Step 8", asRatchet }, { "Arp Step 12", asOctUp }, { "Arp Step 16", asRatchet } } },
+            { "Chip: 8-bit Bells", { { "S1 Sound", 48 }, { "S2 Sound", 6 }, { "S3 Sound", 28 }, { "Pick Mode", pmShuffle }, { "Delay Mix", 25 }, { "Delay Time", 4 },
+                                     { "Reverb Mix", 15 } } },
+            { "Chip: Arcade Bass", { { "S1 Sound", 39 }, { "S2 Sound", 6 }, { "Pick Mode", pmNoRepeat }, { "Arp On", 1 }, { "Arp Mode", amUp }, { "Arp Rate", 3 },
+                                     { "Arp Octaves", 2 }, { "Arp Gate", 70 }, { "Release", 40 }, { "Arp Step 2", asOctUp }, { "Arp Step 6", asOctUp } } },
+            { "Chip: Pixel Trills", { { "S1 Sound", 28 }, { "S2 Sound", 32 }, { "S3 Sound", 4 }, { "Pick Mode", pmRandom }, { "Arp On", 1 }, { "Arp Mode", amTrill },
+                                      { "Arp Rate", 9 }, { "Arp Step 3", asOctUp }, { "Arp Step 6", asRatchet }, { "Arp Step 9", asFifth }, { "Arp Step 12", asOctDown },
+                                      { "Arp Step 15", asRatchet }, { "Delay Mix", 12 } } },
+            { "Chip: Overworld Theme", { { "S1 Sound", 46 }, { "S2 Sound", 6 }, { "S3 Sound", 3 }, { "Pick Mode", pmNoRepeat }, { "Change Every", ce2 },
+                                         { "Delay Mix", 15 }, { "Delay Ping-Pong", 1 }, { "Delay Time", 5 }, { "Release", 120 } } } };
         return p;
     }
     void applyPreset (int i)
@@ -473,7 +659,7 @@ private:
         // back to defaults (except the preset selector and the visuals)
         for (int k = 0; k < numParams(); ++k)
         {
-            if (k == pPreset || param (k).name.rfind ("Vis ", 0) == 0) continue;
+            if (k == pPreset || k == pStepMode || param (k).name.rfind ("Vis ", 0) == 0) continue;
             set (k, param (k).def);
         }
         for (int s = 0; s < kSlots; ++s) set (slot[s].sound, 0.0f), set (slot[s].on, 0.0f);
@@ -767,51 +953,149 @@ private:
             SlotParams& o = p.slot[s];
             const SlotIdx& x = slot[s];
             o.on = getBool (x.on) && getInt (x.sound) > 0;
-            o.weight = get (x.weight) / 100.0f;
-            o.gain = dbToGain (get (x.level));
-            o.pan = get (x.pan) / 100.0f;
-            o.tune = (float) getInt (x.tune) + get (x.fine) / 100.0f;
-            o.start = get (x.start) / 100.0f;
+            o.weight = mg (x.weight) / 100.0f;
+            o.gain = dbToGain (mg (x.level));
+            o.pan = mg (x.pan) / 100.0f;
+            o.tune = (float) getInt (x.tune) + mg (x.fine) / 100.0f;
+            o.start = mg (x.start) / 100.0f;
             o.reverse = getBool (x.reverse);
             const int root = getInt (x.root);
             o.rootOverride = root > 0 ? (float) (root + 11) : -1.0f;
         }
         p.pickMode = getInt (pPickMode); p.changeEvery = getInt (pChange); p.stack = getInt (pStack);
-        p.changeChance = get (pChance) / 100.0f; p.freeze = getBool (pFreeze);
-        p.rndPitchCents = get (pRndPitch); p.rndOctChance = get (pRndOct) / 100.0f; p.octRange = getInt (pOctRange);
-        p.rndLevel = get (pRndLevel) / 100.0f; p.rndPan = get (pRndPan) / 100.0f; p.rndStart = get (pRndStart) / 100.0f;
-        p.rndReverse = get (pRndRev) / 100.0f; p.rndFilter = get (pRndFilter) / 100.0f; p.rndAttack = get (pRndAttack) / 100.0f;
-        p.rndDecay = get (pRndDecay) / 100.0f; p.rndTimingMs = get (pRndTiming); p.ratchetChance = get (pRatchetChance) / 100.0f;
-        p.ratchetRate = getInt (pRatchetRate); p.ratchetCount = getInt (pRatchetCount); p.rndDelaySend = get (pRndDelay) / 100.0f;
-        p.rndCrush = get (pRndCrush) / 100.0f; p.rndGlide = get (pRndGlide) / 100.0f;
-        p.voiceMode = getInt (pVoiceMode); p.polyphony = getInt (pPoly); p.glide = get (pGlide) / 1000.0f;
-        p.attack = get (pAttack) / 1000.0f; p.decay = get (pDecay) / 1000.0f; p.sustain = get (pSustain) / 100.0f; p.release = get (pRelease) / 1000.0f;
-        p.velAmount = get (pVel) / 100.0f; p.transpose = (float) getInt (pTranspose); p.bendRange = (float) getInt (pBend);
-        p.keyTrack = getBool (pKeyTrack); p.roundRoot = getInt (pFineTune) == 1; p.startFade = get (pStartFade) / 1000.0f; p.level = dbToGain (get (pLevel));
-        p.filterType = getInt (pFType); p.cutoff = get (pCutoff); p.resonance = get (pReso) / 100.0f; p.filterEnv = get (pFEnv) / 100.0f;
-        p.filterAttack = get (pFAtt) / 1000.0f; p.filterDecay = get (pFDec) / 1000.0f; p.filterKey = get (pFKey) / 100.0f;
-        p.filterVel = get (pFVel) / 100.0f; p.filterDrive = get (pFDrive) / 100.0f;
-        p.lfoShape = getInt (pLfoShape); p.lfoSync = getInt (pLfoSync); p.lfoRate = get (pLfoRate); p.lfoCutoff = get (pLfoCut) / 100.0f;
-        p.vibDepth = get (pVib) / 100.0f; p.vibRate = get (pVibRate); p.vibDelay = get (pVibDelay) / 1000.0f;
-        p.tremDepth = get (pTrem) / 100.0f; p.tremRate = get (pTremRate); p.panDepth = get (pPan) / 100.0f; p.panRate = get (pPanRate);
+        p.changeChance = mg (pChance) / 100.0f; p.freeze = getBool (pFreeze);
+        p.rndPitchCents = mg (pRndPitch); p.rndOctChance = mg (pRndOct) / 100.0f; p.octRange = getInt (pOctRange);
+        p.rndLevel = mg (pRndLevel) / 100.0f; p.rndPan = mg (pRndPan) / 100.0f; p.rndStart = mg (pRndStart) / 100.0f;
+        p.rndReverse = mg (pRndRev) / 100.0f; p.rndFilter = mg (pRndFilter) / 100.0f; p.rndAttack = mg (pRndAttack) / 100.0f;
+        p.rndDecay = mg (pRndDecay) / 100.0f; p.rndTimingMs = mg (pRndTiming); p.ratchetChance = mg (pRatchetChance) / 100.0f;
+        p.ratchetRate = getInt (pRatchetRate); p.ratchetCount = getInt (pRatchetCount); p.rndDelaySend = mg (pRndDelay) / 100.0f;
+        p.rndCrush = mg (pRndCrush) / 100.0f; p.rndGlide = mg (pRndGlide) / 100.0f;
+        p.voiceMode = getInt (pVoiceMode); p.polyphony = getInt (pPoly); p.glide = mg (pGlide) / 1000.0f;
+        p.attack = mg (pAttack) / 1000.0f; p.decay = mg (pDecay) / 1000.0f; p.sustain = mg (pSustain) / 100.0f; p.release = mg (pRelease) / 1000.0f;
+        p.velAmount = mg (pVel) / 100.0f; p.transpose = (float) getInt (pTranspose); p.bendRange = (float) getInt (pBend);
+        p.keyTrack = getBool (pKeyTrack); p.roundRoot = getInt (pFineTune) == 1; p.startFade = mg (pStartFade) / 1000.0f; p.level = dbToGain (mg (pLevel));
+        p.filterType = getInt (pFType); p.cutoff = mg (pCutoff); p.resonance = mg (pReso) / 100.0f; p.filterEnv = mg (pFEnv) / 100.0f;
+        p.filterAttack = mg (pFAtt) / 1000.0f; p.filterDecay = mg (pFDec) / 1000.0f; p.filterKey = mg (pFKey) / 100.0f;
+        p.filterVel = mg (pFVel) / 100.0f; p.filterDrive = mg (pFDrive) / 100.0f;
+        p.lfoShape = getInt (pLfoShape); p.lfoSync = getInt (pLfoSync); p.lfoRate = mg (pLfoRate); p.lfoCutoff = mg (pLfoCut) / 100.0f;
+        p.vibDepth = mg (pVib) / 100.0f; p.vibRate = mg (pVibRate); p.vibDelay = mg (pVibDelay) / 1000.0f;
+        p.tremDepth = mg (pTrem) / 100.0f; p.tremRate = mg (pTremRate); p.panDepth = mg (pPan) / 100.0f; p.panRate = mg (pPanRate);
         p.arpOn = getBool (pArpOn); p.arpMode = getInt (pArpMode); p.arpRate = getInt (pArpRate); p.arpOctaves = getInt (pArpOct);
-        p.arpGate = get (pArpGate) / 100.0f; p.arpSwing = get (pArpSwing) / 100.0f; p.arpLatch = getBool (pArpLatch); p.arpSteps = getInt (pArpSteps);
-        p.arpAccent = get (pArpAccent) / 100.0f; p.arpRatchet = getInt (pArpRatchet); p.arpNewSlotEveryStep = getBool (pArpNewSlot) ? 1.0f : 0.0f;
+        p.arpGate = mg (pArpGate) / 100.0f; p.arpSwing = mg (pArpSwing) / 100.0f; p.arpLatch = getBool (pArpLatch); p.arpSteps = getInt (pArpSteps);
+        p.arpAccent = mg (pArpAccent) / 100.0f; p.arpRatchet = getInt (pArpRatchet); p.arpNewSlotEveryStep = getBool (pArpNewSlot) ? 1.0f : 0.0f;
         for (int i = 0; i < kArpSteps; ++i) p.arpPattern[(size_t) i] = getInt (pArpStep[i]);
-        p.driveAmt = get (pDrive) / 100.0f; p.driveType = getInt (pDriveType); p.driveTone = get (pDriveTone) / 100.0f; p.driveMix = get (pDriveMix) / 100.0f;
-        p.crushBits = get (pCrushBits); p.crushRate = get (pCrushRate); p.crushMix = get (pCrushMix) / 100.0f;
-        p.chorusMode = getInt (pChMode); p.chorusRate = get (pChRate); p.chorusDepth = get (pChDepth) / 100.0f; p.chorusFeedback = get (pChFb) / 100.0f;
-        p.chorusMix = get (pChMix) / 100.0f; p.chorusWidth = get (pChWidth) / 100.0f;
+        p.driveAmt = mg (pDrive) / 100.0f; p.driveType = getInt (pDriveType); p.driveTone = mg (pDriveTone) / 100.0f; p.driveMix = mg (pDriveMix) / 100.0f;
+        p.crushBits = mg (pCrushBits); p.crushRate = mg (pCrushRate); p.crushMix = mg (pCrushMix) / 100.0f;
+        p.chorusMode = getInt (pChMode); p.chorusRate = mg (pChRate); p.chorusDepth = mg (pChDepth) / 100.0f; p.chorusFeedback = mg (pChFb) / 100.0f;
+        p.chorusMix = mg (pChMix) / 100.0f; p.chorusWidth = mg (pChWidth) / 100.0f;
         static const int poles[5] = { 2, 4, 6, 8, 12 };
-        p.phaserRate = get (pPhRate); p.phaserDepth = get (pPhDepth) / 100.0f; p.phaserFeedback = get (pPhFb) / 100.0f; p.phaserCentre = get (pPhCentre);
-        p.phaserPoles = poles[std::clamp (getInt (pPhPoles), 0, 4)]; p.phaserMix = get (pPhMix) / 100.0f;
-        const float space = get (pSpace) / 100.0f;
-        p.delaySync = getBool (pDlSync); p.delayTime = getInt (pDlTime); p.delayMs = get (pDlMs); p.delayFeedback = get (pDlFb);
-        p.delayTone = get (pDlTone) / 100.0f; p.delayPingPong = getBool (pDlPing); p.delaySpread = get (pDlSpread) / 100.0f;
-        p.delayMix = std::min (1.0f, get (pDlMix) / 100.0f + space * 0.3f);
-        p.revSize = get (pRvSize) * (1.0f + space); p.revDamp = get (pRvDamp) / 100.0f; p.revBright = get (pRvBright) / 100.0f;
-        p.revPre = get (pRvPre) / 1000.0f; p.revWidth = get (pRvWidth) / 100.0f; p.revMix = std::min (1.0f, get (pRvMix) / 100.0f + space * 0.5f);
-        p.width = get (pWidth) / 100.0f; p.lowCut = get (pLowCut); p.highCut = get (pHighCut); p.limiter = getBool (pLimiter); p.outDb = get (pOut);
+        p.phaserRate = mg (pPhRate); p.phaserDepth = mg (pPhDepth) / 100.0f; p.phaserFeedback = mg (pPhFb) / 100.0f; p.phaserCentre = mg (pPhCentre);
+        p.phaserPoles = poles[std::clamp (getInt (pPhPoles), 0, 4)]; p.phaserMix = mg (pPhMix) / 100.0f;
+        const float space = mg (pSpace) / 100.0f;
+        p.delaySync = getBool (pDlSync); p.delayTime = getInt (pDlTime); p.delayMs = mg (pDlMs); p.delayFeedback = mg (pDlFb);
+        p.delayTone = mg (pDlTone) / 100.0f; p.delayPingPong = getBool (pDlPing); p.delaySpread = mg (pDlSpread) / 100.0f;
+        p.delayMix = std::min (1.0f, mg (pDlMix) / 100.0f + space * 0.3f);
+        p.revSize = mg (pRvSize) * (1.0f + space); p.revDamp = mg (pRvDamp) / 100.0f; p.revBright = mg (pRvBright) / 100.0f;
+        p.revPre = mg (pRvPre) / 1000.0f; p.revWidth = mg (pRvWidth) / 100.0f; p.revMix = std::min (1.0f, mg (pRvMix) / 100.0f + space * 0.5f);
+        p.width = mg (pWidth) / 100.0f; p.lowCut = mg (pLowCut); p.highCut = mg (pHighCut); p.limiter = getBool (pLimiter); p.outDb = mg (pOut);
+    }
+
+    // ------------------------------------------------------------ v1.2: FX presets, step taps, mod matrix
+    void applyFxPresets (uint32_t mask)
+    {
+        applying = true;
+        for (int f = 0; f < 5; ++f)
+        {
+            if (! (mask & (1u << f))) continue;
+            const auto& list = fxPresets()[(size_t) f];
+            const int i = std::clamp (getInt (pFxPre[f]), 0, (int) list.size() - 1);
+            for (const auto& kv : list[(size_t) i].values) { const int k = paramIndex (kv.first); if (k >= 0) set (k, kv.second); }
+        }
+        applying = false;
+    }
+    // a tap on a step block: On / Off toggles the step (it comes back as the type it had), Cycle steps through every type
+    void tapSteps (uint32_t mask)
+    {
+        const bool cycle = getInt (pStepMode) == 1;
+        for (int i = 0; i < kArpSteps; ++i)
+        {
+            if (! (mask & (1u << i))) continue;
+            const int cur = getInt (pArpStep[i]);
+            int next;
+            if (cycle) next = (cur + 1) % (int) arpStepNames().size();
+            else if (cur == asRest) next = stepMem[i] == asRest ? asOn : stepMem[i];
+            else { stepMem[i] = cur; next = asRest; }
+            set (pArpStep[i], (float) next);
+            set (pStepTap[i], 0.0f);
+            if (! getBool (pArpOn)) set (pArpOn, 1.0f);        // tapping a step means you want to hear the pattern
+        }
+    }
+    float lfoShapeValue (int shape, double ph, int l)
+    {
+        switch (shape)
+        {
+            case 0: return (float) std::sin (6.283185307 * ph);
+            case 1: return (float) (ph < 0.5 ? ph * 4 - 1 : 3 - ph * 4);
+            case 2: return (float) (ph * 2 - 1);
+            case 3: return (float) (1 - ph * 2);
+            case 4: return ph < 0.5 ? 1.0f : -1.0f;
+            case 5: return mlfoHold[l];
+            default: { const float x = (float) ph; const float sm = x * x * (3 - 2 * x); return mlfoPrev[l] + (mlfoNext[l] - mlfoPrev[l]) * sm; }
+        }
+    }
+    void updateMod (int frames, bool playing, double ppq, double bpm)
+    {
+        float lfo[2];
+        for (int l = 0; l < 2; ++l)
+        {
+            const int sync = getInt (pMLfoSync[l]);
+            const double beats = syncRateBeats (sync);
+            double ph = mlfoPhase[l];
+            if (sync > 0 && playing) ph = std::fmod (ppq / beats, 1.0);
+            else ph += frames / sr * (sync > 0 ? bpm / 60.0 / beats : (double) get (pMLfoRate[l]));
+            if (ph >= 1.0 || ph < mlfoPhase[l] - 0.5)
+            {   // a new cycle: new random targets
+                mlfoHold[l] = rnd() * 2 - 1; mlfoPrev[l] = mlfoNext[l]; mlfoNext[l] = rnd() * 2 - 1;
+            }
+            mlfoPhase[l] = ph - std::floor (ph);
+            lfo[l] = lfoShapeValue (getInt (pMLfoShape[l]), mlfoPhase[l], l);
+        }
+        const int step = engine.arpStepNow.load (std::memory_order_relaxed);
+        if (step != lastArpStep) { lastArpStep = step; if (step >= 0) rndNow = rnd() * 2 - 1; }
+        const int steps = std::max (1, getInt (pArpSteps));
+        for (int k : modTouched) modOff[(size_t) k] = 0.0f;
+        modTouched.clear();
+        for (int m = 0; m < kModSlots; ++m)
+        {
+            const int src = getInt (pModSrc[m]);
+            const float amt = get (pModAmt[m]) / 100.0f;
+            if (src == msOff || amt == 0.0f) continue;
+            float v = 0;
+            switch (src)
+            {
+                case msLfoA: v = lfo[0]; break;
+                case msLfoB: v = lfo[1]; break;
+                case msVelocity: v = lastVelocity; break;
+                case msWheel: v = wheel; break;
+                case msRandom: v = rndNow; break;
+                case msArpRamp: v = step < 0 ? 0.0f : (float) (step % steps) / (float) std::max (1, steps - 1); break;
+                case msNote: v = std::clamp ((lastNote - 60.0f) / 24.0f, -1.0f, 1.0f); break;
+                case msBend: v = bendNow; break;
+                default: break;
+            }
+            const int d = std::clamp (getInt (pModDst[m]), 0, (int) destParam.size() - 1);
+            const int k = destParam[(size_t) d];
+            if (k < 0) continue;
+            if (modOff[(size_t) k] == 0.0f) modTouched.push_back (k);
+            modOff[(size_t) k] += v * amt;
+        }
+    }
+    // a parameter's value with the mod matrix applied (plain units)
+    float mg (int k) const
+    {
+        const float o = modOff[(size_t) k];
+        if (o == 0.0f) return get (k);
+        return param (k).toPlain (std::clamp (getNormalised (k) + o, 0.0f, 1.0f));
     }
 
     // XY strip: one touch-strip gesture moves Cutoff and Space along a path
@@ -847,6 +1131,15 @@ private:
         const uint32_t tot = engine.totalHits.load (std::memory_order_relaxed);
         show (pVisOrbit, (int) (tot % 24), 9);
         show (pVisArp, engine.arpStepNow.load (std::memory_order_relaxed) + 1, 10);
+        {
+            const int now = engine.arpStepNow.load (std::memory_order_relaxed), len = getInt (pArpSteps);
+            for (int i = 0; i < kArpSteps; ++i)
+            {
+                const int state = i >= len ? 2 : (getBool (pArpOn) && i == now ? 1 : 0);
+                const int v = getInt (pArpStep[i]) + 8 * state;
+                if (getInt (pVisStep[i]) != v) set (pVisStep[i], (float) v);       // checked against the value itself, so a stray touch can't stick
+            }
+        }
         show (pVisOut, vis::level (std::max (mOut[0].env, mOut[1].env), -48.0f, 16), 11);
         for (int b = 0; b < vis::Spectrum::kBands; ++b) show (pVisSpec + b, spec.band (b, 12), 12 + b);
         mOut[0].flush(); mOut[1].flush(); spec.flush();
@@ -870,6 +1163,16 @@ private:
     int pDlSync, pDlTime, pDlMs, pDlFb, pDlTone, pDlPing, pDlSpread, pDlMix, pRvSize, pRvDamp, pRvBright, pRvPre, pRvWidth, pRvMix;
     int pSpace, pWidth, pLowCut, pHighCut, pLimiter, pOut, pStrip, pStripPath;
     int pVisSlot, pVisNow, pVisOrbit, pVisArp, pVisOut, pVisSpec;
+    // v1.2
+    int pFxPre[5] {}, pStepMode = 0, pStepTap[kArpSteps] {}, pModSrc[kModSlots] {}, pModDst[kModSlots] {}, pModAmt[kModSlots] {};
+    int pMLfoShape[2] {}, pMLfoSync[2] {}, pMLfoRate[2] {}, pVisStep[kArpSteps] {};
+    std::atomic<uint32_t> fxReq { 0 }, stepReq { 0 };
+    int stepMem[kArpSteps] {};
+    std::vector<int> destParam, modTouched;
+    std::vector<float> modOff;
+    double mlfoPhase[2] {}; float mlfoHold[2] {}, mlfoPrev[2] {}, mlfoNext[2] {};
+    float lastVelocity = 0.8f, wheel = 0, bendNow = 0, lastNote = 60, rndNow = 0;
+    int lastArpStep = -1;
 
     Engine engine;
     double sr = 44100;
@@ -893,7 +1196,7 @@ private:
     vis::Meter mOut[2];
     vis::Spectrum spec;
     vis::Clock clock;
-    int lastVis[32];
+    int lastVis[64];
 };
 
 MPC_PLUGIN_ENTRY (Constellation)

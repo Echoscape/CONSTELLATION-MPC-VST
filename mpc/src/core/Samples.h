@@ -109,7 +109,10 @@ inline const std::vector<std::string>& builtInNames()
         "Star Pluck", "Glass Bell", "Chip Square", "Chip Pulse 25", "Chip Pulse 12", "Chip Triangle", "Kalimba", "Marimba",
         "Music Box", "Comet EP", "Soft Keys", "Vapor Stab", "Hyper Pluck", "Koto", "Nylon", "Vox Ah",
         "Bass Pluck", "Sub Boop", "Steel Pan", "Nebula Bell", "Celesta", "Organ Blip", "Brass Stab", "Laser Zap",
-        "Sync Lead", "Saturn Bell", "Wood Flute", "Pixel Arp", "Moon Harp", "Quasar Chord", "Dream Piano", "Orbit Blip" };
+        "Sync Lead", "Saturn Bell", "Wood Flute", "Pixel Arp", "Moon Harp", "Quasar Chord", "Dream Piano", "Orbit Blip",
+        // v1.2
+        "808 Boom", "808 Punch", "808 Dirty", "Sub Bass", "Reese Bass", "Acid Bass", "Chip Bass", "Grand Piano",
+        "Lo-fi Piano", "Toy Piano", "Tubular Bell", "Crystal Bell", "Bright Pluck", "Chip Lead", "Chip Arp Major", "Chip Bell" };
     return n;
 }
 inline int numBuiltIns() { return (int) builtInNames().size(); }
@@ -150,6 +153,72 @@ struct Lp  // one-pole + resonant-ish two-pole (simple SVF)
 };
 } // namespace detail
 
+// v1.2 built-ins (32...47). Basses are rendered low and rooted there, so they keep their weight when played low.
+inline float extraRoot (int k) { switch (k) { case 0: case 1: case 2: case 3: case 4: case 6: return 36.0f; case 5: return 48.0f; default: return 60.0f; } }
+inline double extraLength (int k) { switch (k) { case 0: case 2: return 2.6; case 1: return 1.6; case 7: case 8: return 3.2; case 10: return 4.5; case 11: return 3.0; default: return 1.8; } }
+inline float renderExtra (int k, double t, double sr, double* p, detail::Lp& lp, detail::Lp& lp2, detail::Rng& rng)
+{
+    using namespace detail;
+    const double f = 440.0 * std::pow (2.0, (extraRoot (k) - 69.0) / 12.0);   // MIDI 60 (C3 on the MPC) = 261.6 Hz
+    const double dt = f / sr;
+    auto partials = [&] (const double* ratio, const double* amp, const double* dec, int n, double detune)
+    {
+        double a = 0;
+        for (int i = 0; i < n; ++i) a += amp[i] * std::sin (kTwoPi * f * ratio[i] * (1.0 + detune * i) * t) * std::exp (-t / dec[i]);
+        return a;
+    };
+    switch (k)
+    {
+        case 0: case 1: case 2: { // 808s: sine with a fast pitch drop, long body; Punch is shorter with more click, Dirty is driven
+            const double drop = k == 1 ? 3.0 : 1.6, dropT = k == 1 ? 0.018 : 0.035;
+            p[0] += f * (1.0 + drop * std::exp (-t / dropT)) / sr; if (p[0] >= 1) p[0] -= 1;
+            const double body = std::exp (-t / (k == 1 ? 0.45 : 0.9)) * (t < 0.002 ? t / 0.002 : 1.0);
+            double v = std::sin (kTwoPi * p[0]) * body;
+            v += (k == 1 ? 0.5 : 0.25) * std::exp (-t / 0.004) * rng.bi();                       // click
+            if (k == 0) v = std::tanh (v * 1.6) / std::tanh (1.6);
+            if (k == 1) v = std::tanh (v * 2.2) / std::tanh (2.2);
+            if (k == 2) v = lp.run ((float) std::tanh (v * 6.0), 2600, 0.8, sr) * 0.9;
+            return (float) v; }
+        case 3: return (float) (std::sin (kTwoPi * f * t) * (t < 0.008 ? t / 0.008 : 1.0) * (t < 1.4 ? 1.0 : std::exp (-(t - 1.4) / 0.12)) * 0.9);
+        case 4: { const float a = saw (p[0], dt * 1.007) + saw (p[1], dt * 0.993) + 0.6f * (float) std::sin (kTwoPi * f * t);   // Reese
+                  return lp.run (a * 0.4f, 380 + 220 * std::sin (kTwoPi * 0.4 * t), 1.1, sr) * (t < 0.01 ? (float) (t / 0.01) : 1.0f) * (t < 1.5 ? 1.0f : env (t - 1.5, 0.001, 0.12)); }
+        case 5: { const float a = saw (p[0], dt);                                                                                  // Acid
+                  return lp.run (a, 180 + 3200 * std::exp (-t / 0.09), 7.0, sr) * env (t, 0.002, 0.5) * 0.7f; }
+        case 6: { p[0] += dt; if (p[0] >= 1) p[0] -= 1;                                                                           // NES triangle bass
+                  const double q = std::floor ((p[0] < 0.5 ? p[0] * 4 - 1 : 3 - p[0] * 4) * 8) / 8;
+                  return (float) q * 0.7f * (t < 0.003 ? (float) (t / 0.003) : 1.0f) * (t < 1.2 ? 1.0f : env (t - 1.2, 0.001, 0.15)); }
+        case 7: case 8: { // Grand Piano: stretched partials, faster decay up high, a soft hammer; Lo-fi adds wow and a darker top
+            static const double r[8] = { 1, 2.002, 3.006, 4.012, 5.02, 6.03, 7.045, 8.06 };
+            static const double a[8] = { 1, 0.55, 0.32, 0.2, 0.12, 0.08, 0.05, 0.03 };
+            static const double d[8] = { 2.6, 1.6, 1.1, 0.8, 0.6, 0.45, 0.35, 0.28 };
+            double v = 0;
+            const double wow = k == 8 ? 0.004 * std::sin (kTwoPi * 0.9 * t) : 0.0;
+            for (int i = 0; i < 8; ++i) v += a[i] * std::sin (kTwoPi * f * r[i] * (1.0 + wow) * t + 0.3 * i) * std::exp (-t / d[i]);
+            v += 0.25 * std::exp (-t / 0.006) * lp2.run (rng.bi(), 3000, 0.7, sr);
+            v *= (t < 0.002 ? t / 0.002 : 1.0) * 0.45;
+            if (k == 8) v = lp.run ((float) v, 3200, 0.7, sr) + 0.012 * rng.bi() * std::exp (-t / 2.0);
+            return (float) v; }
+        case 9: { static const double r[4] = { 1, 3.9, 9.4, 13.1 }, a[4] = { 1, 0.45, 0.2, 0.1 }, d[4] = { 0.9, 0.25, 0.08, 0.05 };  // Toy Piano (struck rods)
+                  return (float) (partials (r, a, d, 4, 0) * (t < 0.001 ? t / 0.001 : 1.0) * 0.5); }
+        case 10: { static const double r[6] = { 1, 2.76, 5.4, 8.93, 13.34, 18.64 }, a[6] = { 1, 0.6, 0.4, 0.25, 0.15, 0.1 }, d[6] = { 4.0, 2.8, 1.8, 1.2, 0.8, 0.5 };
+                   return (float) ((partials (r, a, d, 6, 0) + 0.2 * std::sin (kTwoPi * f * 0.5 * t) * std::exp (-t / 3.0)) * 0.35); }   // Tubular Bell
+        case 11: { const double m = std::sin (kTwoPi * f * 7.0 * t) * 1.6 * std::exp (-t / 0.25);                                   // Crystal Bell (FM, glassy top)
+                   return (float) ((std::sin (kTwoPi * f * 2 * t + m) * std::exp (-t / 1.6) * 0.5 + std::sin (kTwoPi * f * 4.01 * t) * 0.18 * std::exp (-t / 0.7))); }
+        case 12: { const float a = pulse (p[0], dt, 0.3) + 0.6f * saw (p[1], dt * 2.002);                                          // Bright Pluck
+                   return lp.run (a * 0.4f, 600 + 9000 * std::exp (-t / 0.07), 1.4, sr) * env (t, 0.001, 0.28); }
+        case 13: { const double vib = 1.0 + (t > 0.25 ? 0.012 * std::sin (kTwoPi * 6.0 * t) * std::min (1.0, (t - 0.25) * 4) : 0.0);   // NES lead with delayed vibrato
+                   const double w = 0.5 - 0.375 * std::min (1.0, t / 0.6);                                                          // duty slides 50% -> 12.5%
+                   return pulse (p[0], dt * vib, w) * 0.32f * (t < 0.003 ? (float) (t / 0.003) : 1.0f) * (t < 1.3 ? 1.0f : env (t - 1.3, 0.001, 0.15)); }
+        case 14: { const int step = (int) (t / 0.033) % 4; static const double iv[4] = { 1.0, 1.259921, 1.498307, 2.0 };           // major arp: root 3rd 5th octave
+                   return pulse (p[0], dt * iv[step], 0.5) * 0.3f * env (t, 0.001, 0.8); }
+        case 15: { const double e = std::exp (-t / 0.09);                                                                          // 8-bit bell: square with a built-in echo
+                   double v = (std::fmod (t * f, 1.0) < 0.5 ? 1 : -1) * e;
+                   for (int r = 1; r <= 3; ++r) { const double tr = t - 0.18 * r; if (tr > 0) v += (std::fmod (tr * f, 1.0) < 0.5 ? 1 : -1) * std::exp (-tr / 0.09) * std::pow (0.45, r); }
+                   return (float) v * 0.3f; }
+        default: return 0.0f;
+    }
+}
+
 inline std::shared_ptr<Sample> makeBuiltIn (int which, double sr = 44100.0)
 {
     using namespace detail;
@@ -159,6 +228,7 @@ inline std::shared_ptr<Sample> makeBuiltIn (int which, double sr = 44100.0)
     const double f = 261.6255653;               // C3 = MIDI 60
     double len = 1.6;
     switch (which) { case 1: case 8: case 19: case 20: case 25: len = 3.0; break; case 11: case 29: case 30: len = 2.4; break; case 17: len = 1.2; break; default: break; }
+    if (which >= 32) { len = extraLength (which - 32); s->root = extraRoot (which - 32); }
     const int n = (int) (len * sr);
     s->L.assign ((size_t) n, 0.0f); s->R.assign ((size_t) n, 0.0f); s->frames = n;
     Rng rng; rng.s = 77u + (uint32_t) which * 131u;
@@ -173,7 +243,8 @@ inline std::shared_ptr<Sample> makeBuiltIn (int which, double sr = 44100.0)
     {
         const double t = i / sr;
         float l = 0, r = 0, m = 0;
-        switch (which)
+        if (which >= 32) m = renderExtra (which - 32, t, sr, p, lp, lp2, rng);
+        else switch (which)
         {
             case 0: { // Star Pluck: detuned saws through a closing low-pass
                 const float a = saw (p[0], dt * 1.003) + saw (p[1], dt * 0.997);
@@ -233,7 +304,7 @@ inline std::shared_ptr<Sample> makeBuiltIn (int which, double sr = 44100.0)
             default: { const double pf = f * (1.0 + 0.5 * std::exp (-t / 0.02)); p[0] += pf / sr; m = (float) std::sin (kTwoPi * p[0]) * env (t, 0.001, 0.15) * 0.8f; break; }
         }
         // a touch of width for the lush ones
-        const bool wide = which == 11 || which == 12 || which == 29 || which == 0 || which == 19;
+        const bool wide = which == 11 || which == 12 || which == 29 || which == 0 || which == 19 || which == 39 || which == 40 || which == 42 || which == 43 || which == 47;
         l = m; r = m;
         if (wide) { const float w = 0.12f * (float) std::sin (kTwoPi * 0.7 * t); l = m * (1 + w); r = m * (1 - w); }
         s->L[(size_t) i] = l; s->R[(size_t) i] = r;

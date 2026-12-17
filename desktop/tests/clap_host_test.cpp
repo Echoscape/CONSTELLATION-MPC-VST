@@ -250,7 +250,7 @@ int main(int argc, char** argv)
         }
         const clap_id idSound = a.findParam("S1 Sound");
         int tonal = 0, inTune = 0, sounds = 0;
-        for (int snd = 1; snd <= 32; ++snd)
+        for (int snd = 1; snd <= 48; ++snd)          // every built-in (v1.2: 48)
         {
             char name[128]; a.params->value_to_text(a.p, idSound, snd, name, sizeof(name));
             { InEvents e; e.param(idSound, snd); a.run(e, 1, nullptr); }

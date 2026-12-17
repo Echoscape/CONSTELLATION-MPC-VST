@@ -15,6 +15,17 @@ python tools/build.py plugins/constellation
 * On the MPC, load Constellation as a plugin instrument on a track.
 * The touch UI in `skins/` is already built. Only re-run `python plugins/constellation/skin/build_skins.py --sdk .` if you change the parameters, and run `python tools/build.py plugins/constellation --target native` first.
 
+## v1.2: step sequencer, mod matrix, FX presets, new sounds and presets
+
+* **F5 STEPS** (2nd tab; PATTERN is now the 3rd): the 16 arp steps as two lanes of 8 blocks. Each block shows its step type, lights up while it plays, and dims past Arp Steps.
+  * **Tap Mode On / Off:** a tap mutes or unmutes the step.
+  * **Tap Mode Cycle:** each tap moves to the next step type.
+  * A tap turns the arp on. Q1-Q16 also turn the steps.
+* **F4 MOD / MOD 2:** 8 routes (Source, Dest, Amount) and two LFOs (Shape, Sync, Rate).
+* **F6 FX pages:** each has an FX Preset knob. "Manual" leaves the knobs alone.
+* **Sounds 33-48** are new: 808 Boom / Punch / Dirty, Sub, Reese, Acid and Chip Bass, Grand, Lo-fi and Toy Piano, Tubular and Crystal Bell, Bright Pluck, Chip Lead, Chip Arp Major and Chip Bell.
+* **Presets 14-40** are new, named by instrument type (Bass:, 808:, Piano:, Keys:, Bell:, Pluck:, Lead:, Pad:, Chip:).
+
 ## v1.1: your own one-shot library, sorted by sound, always in key
 
 ### Folders
@@ -64,7 +75,7 @@ The tool works without numpy and is faster with it (`pip install numpy`).
 
 Each slot's **Sound** knob runs through three lists in this order:
 
-1. **32 built-in one-shots.** They are synthesised when the plugin opens and rooted at C3:
+1. **48 built-in one-shots.** They are synthesised when the plugin opens. Most are rooted at C3; the basses and 808s at C1 (Acid Bass at C2):
    * Star Pluck, Glass Bell and Kalimba;
    * Chip Square, Chip Pulse 25 / 12 and Chip Triangle, for chiptune arps;
    * Comet EP, Dream Piano, Vapor Stab, Quasar Chord, Laser Zap, Pixel Arp, Orbit Blip and more.
