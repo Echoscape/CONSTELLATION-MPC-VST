@@ -35,7 +35,7 @@ Demos, rendered by the plugin itself: [Chiptune arp](docs/audio/demo_chiptune_ar
 | [Constellation-1.2.0-Windows-CLAP.zip](dist/Constellation-1.2.0-Windows-CLAP.zip) | Windows 64-bit DAWs, CLAP |
 
 Each zip has an INSTALL.txt. Not sure which MPC zip you need? Install from the ECHOSCAPE Plugin Store, which works on every model.
-The Windows versions use your DAW's standard parameter controls (no custom screen).
+The Windows versions open the plugin's own MPC touch-screen skin in their window (75% to 200% size): drag knobs (Shift for fine moves), double-click to reset, right-click a stepped control for its list of values.
 
 ### Install on the MPC
 
