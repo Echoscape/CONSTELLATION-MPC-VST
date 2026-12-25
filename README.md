@@ -25,11 +25,17 @@ Demos, rendered by the plugin itself: [Chiptune arp](docs/audio/demo_chiptune_ar
 
 ## Downloads
 
-| Platform | Formats | File |
-|---|---|---|
-| Akai MPC (standalone, MPC OS 3.10.1+) | MPC plugin | [Constellation-1.2.0-MPC.zip](dist/Constellation-1.2.0-MPC.zip) |
-| Windows 10/11 (64-bit) | VST3 + CLAP | [Constellation-1.2.0-Windows-VST3-CLAP.zip](dist/Constellation-1.2.0-Windows-VST3-CLAP.zip) |
-| Linux x86-64 (glibc 2.38+: Ubuntu 24.04, Fedora 39, Arch…) | CLAP + VST3 | [Constellation-1.2.0-Linux-CLAP-VST3.zip](dist/Constellation-1.2.0-Linux-CLAP-VST3.zip) |
+### Constellation 1.2.0: one zip per platform
+
+| File | For |
+|---|---|
+| [Constellation-1.2.0-MPC-Gen1.zip](dist/Constellation-1.2.0-MPC-Gen1.zip) | MPC standalone, 32-bit models (Live, Live II, One, X, Key 61, Force) |
+| [Constellation-1.2.0-MPC-Gen2.zip](dist/Constellation-1.2.0-MPC-Gen2.zip) | MPC standalone, 64-bit models (Live 3, One gen2 and newer) |
+| [Constellation-1.2.0-Windows-VST3.zip](dist/Constellation-1.2.0-Windows-VST3.zip) | Windows 64-bit DAWs, VST3 |
+| [Constellation-1.2.0-Windows-CLAP.zip](dist/Constellation-1.2.0-Windows-CLAP.zip) | Windows 64-bit DAWs, CLAP |
+
+Each zip has an INSTALL.txt. Not sure which MPC zip you need? Install from the ECHOSCAPE Plugin Store, which works on every model.
+The Windows versions use your DAW's standard parameter controls (no custom screen).
 
 ### Install on the MPC
 
