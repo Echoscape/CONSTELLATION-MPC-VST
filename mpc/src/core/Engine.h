@@ -189,6 +189,7 @@ struct Voice
     double pos = 0, inc = 1, targetInc = 1, glideCoef = 0;
     int dir = 1;
     float gl = 1, gr = 1, vel = 1, fadeIn = 1, fadeInc = 1, cutMul = 1, crushSend = 0;
+    double exprMul = 1;           // per-note bend and pressure vibrato
     int gateLeft = -1;            // arp gate countdown (samples), -1 = until note-off
     Adsr amp, fenv;
     VoiceFilter flt;
@@ -208,6 +209,7 @@ public:
     std::atomic<uint32_t> slotHits[kSlots] {};
     std::atomic<uint32_t> totalHits { 0 };
 
+    Engine() { clearForced(); }
     void prepare (double sampleRate)
     {
         sr = sampleRate;
@@ -217,6 +219,15 @@ public:
         rng.s ^= 0x1234567u;
     }
     void setSample (int s, const Sample* smp) { samples[s].store (smp, std::memory_order_release); }
+
+    // MPCe pads: a note played on a pad corner always sounds the star of that corner (-1 = the comet picks)
+    void setForced (int note, int slot) { forced[note & 127] = slot; }
+    void clearForced() { for (int& f : forced) f = -1; }
+    // sliding to another corner while a pad is held: that star joins in
+    void alsoPlay (int note, float vel, int slot) { if (! p.arpOn) startVoice (note, vel, -1, slot); }
+    // per-note expression (MPE): bend in semitones, press 0..1 = vibrato, slide -1..1 = filter
+    void setExpression (int note, float bendSemis, float press, float slide) { auto& x = expr[note & 127]; x.bend = bendSemis; x.press = press; x.slide = slide; }
+    void clearExpression() { for (auto& x : expr) x = Expr(); }
 
     void noteOn (int note, float vel)
     {
@@ -249,6 +260,7 @@ public:
         heldCount = 0; latchCount = 0; latchedAny = false; arpRunning = false;
         for (auto& v : voices) { v.released = true; v.amp.release(); v.fenv.release(); }
         for (auto& q : pending) q.used = false;
+        clearForced(); clearExpression();
     }
     void pitchBend (float v) { bend = v; }
     void modWheel (float v) { mod = v; }
@@ -273,7 +285,7 @@ public:
             if (! tpPlaying) freePpq += beatsPerSample;
             // pending (ratchets, humanised starts that the voice can't hold)
             for (auto& q : pending)
-                if (q.used && --q.wait <= 0) { q.used = false; startVoice (q.note, q.vel, q.gate, q.forceSlot ? q.slot : pickOne (q.note, q.vel)); }
+                if (q.used && --q.wait <= 0) { q.used = false; startVoice (q.note, q.vel, q.gate, q.forceSlot ? q.slot : pickFor (q.note, q.vel)); }
             // global motion
             lfoPhase += lfoInc; if (lfoPhase >= 1) { lfoPhase -= 1; lfoHold = rng.bi(); }
             const float lfo = lfoValue();
@@ -304,6 +316,9 @@ public:
 
 private:
     struct Held { int note; float vel; };
+    struct Expr { float bend = 0, press = 0, slide = 0; };
+    Expr expr[128];
+    int forced[128];
     double sr = 44100, bpm = 120, tpPpq = 0, freePpq = 0, lfoPhase = 0, vibPhase = 0, tremPhase = 0, panPhase = 0;
     bool tpPlaying = false;
     float bend = 0, mod = 0, lfoHold = 0, lfoSmooth = 0;
@@ -479,6 +494,16 @@ private:
         for (int s = 0; s < kSlots; ++s) if (p.slot[s].on && samples[s].load (std::memory_order_acquire)) m |= 1 << s;
         return m;
     }
+    // the star a pad corner asks for, or -1. The arpeggiator moves notes by octaves and fifths, so it looks the held note up.
+    int forcedFor (int note) const
+    {
+        auto star = [&] (int n) { return n >= 0 && n < 128 && forced[n] >= 0 && samples[forced[n]].load (std::memory_order_acquire) ? forced[n] : -1; };
+        if (! p.arpOn) return star (note);
+        static const int from[] = { 0, -12, -24, -36, 12, -7, -19, -31 };
+        for (int d : from) for (int i = 0; i < arpNoteCount(); ++i) if (arpNote (i).note == note + d) return star (note + d);
+        return -1;
+    }
+    int pickFor (int note, float vel) { const int f = forcedFor (note); return f >= 0 ? f : pickOne (note, vel); }
     int pickOne (int note, float vel, int exclude = 0)
     {
         const int mask = availableMask() & ~exclude;
@@ -579,7 +604,9 @@ private:
     void trigger (int note, float vel, int gate, bool legatoFallback = false)
     {
         int slots[4];
-        const int c = choose (note, vel, slots);
+        int c = 1;
+        if (const int f = forcedFor (note); f >= 0) slots[0] = f;
+        else c = choose (note, vel, slots);
         if (c == 0) return;
         const double stepSamples = arpRateBeats (p.ratchetRate) * 60.0 / bpm * sr;
         for (int k = 0; k < c; ++k)
@@ -692,9 +719,13 @@ private:
         ctrlVib = vib * (p.vibDepth + mod * 0.3f) * 0.5f;     // semitones
         for (auto& v : voices)
         {
-            if (! v.active || p.filterType == 0) continue;
+            if (! v.active) continue;
+            const Expr& x = expr[v.note & 127];
+            const float semis = x.bend + vib * x.press * 0.7f;
+            v.exprMul = semis != 0.0f ? semisToRatio (semis) : 1.0;
+            if (p.filterType == 0) continue;
             const float e = v.fenv.v;
-            const double fc = ctrlCut * v.cutMul * semisToRatio (p.filterEnv * e * 60.0);
+            const double fc = ctrlCut * (x.slide != 0.0f ? semisToRatio (x.slide * 30.0) : 1.0) * v.cutMul * semisToRatio (p.filterEnv * e * 60.0);
             v.flt.set (fc, p.resonance, sr);
         }
     }
@@ -710,7 +741,7 @@ private:
         const float fr = (float) (v.pos - i0);
         float l = s.L[(size_t) i0] + (s.L[(size_t) i0 + 1] - s.L[(size_t) i0]) * fr;
         float r = s.R[(size_t) i0] + (s.R[(size_t) i0 + 1] - s.R[(size_t) i0]) * fr;
-        v.pos += v.inc * vibMul * bendMul * v.dir;
+        v.pos += v.inc * vibMul * bendMul * v.exprMul * v.dir;
         ++v.age;
         if (v.gateLeft > 0 && --v.gateLeft == 0 && ! v.released) { v.released = true; v.amp.release(); v.fenv.release(); }
         const float env = v.amp.tick();

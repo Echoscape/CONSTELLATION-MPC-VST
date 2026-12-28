@@ -54,13 +54,15 @@ int main()
     CHECK (c.getInt (h.P ("Delay Sync")) == 0 && std::fabs (c.get (h.P ("Delay Ms")) - 90) < 1, "Delay preset Slapback");
     // step taps: On / Off
     const int s3 = h.P ("Arp Step 3"), t3 = h.P ("Step Tap 3");
+    // (how the MPC delivers a tap is covered in step_tap_test.cpp; here: every change of the switch is one tap)
+    auto tap = [&] { std::this_thread::sleep_for (std::chrono::milliseconds (320)); c.set (t3, c.getBool (t3) ? 0.0f : 1.0f); h.block(); };
     c.set (s3, cs::asAccent);
-    c.set (t3, 1); h.block(); CHECK (c.getInt (s3) == cs::asRest && c.getInt (t3) == 0, "tap 1 -> rest (got %d)", c.getInt (s3));
+    tap(); CHECK (c.getInt (s3) == cs::asRest, "tap 1 -> rest (got %d)", c.getInt (s3));
     CHECK (c.getBool (h.P ("Arp On")), "tapping a step turns the arp on");
-    c.set (t3, 1); h.block(); CHECK (c.getInt (s3) == cs::asAccent, "tap 2 -> accent comes back (got %d)", c.getInt (s3));
+    tap(); CHECK (c.getInt (s3) == cs::asAccent, "tap 2 -> accent comes back (got %d)", c.getInt (s3));
     // Cycle
     c.set (h.P ("Step Tap Mode"), 1);
-    int seen = 0; for (int k = 0; k < 8; ++k) { c.set (t3, 1); h.block(); seen |= 1 << c.getInt (s3); }
+    int seen = 0; for (int k = 0; k < 8; ++k) { tap(); seen |= 1 << c.getInt (s3); }
     CHECK (seen == 0xFF && c.getInt (s3) == cs::asAccent, "cycle visits all 8 types and wraps (mask %x, now %d)", seen, c.getInt (s3));
     // step block display: type + playing / past length
     c.set (h.P ("Arp Steps"), 8); for (int b = 0; b < 60; ++b) h.block();

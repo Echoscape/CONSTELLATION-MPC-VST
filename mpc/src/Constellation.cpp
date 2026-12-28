@@ -8,10 +8,12 @@
 // Loading and root-note detection run on a background thread, never in process().
 
 #include "mpc_plugin.h"
+#include "dsp/mpe.h"
 #include "dsp/wav.h"
 #include "core/Engine.h"
 #include "core/Library.h"
 #include "PresetLib.h"
+#include "mpce_pads.h"
 #include "Vis.h"
 
 #include <atomic>
@@ -161,8 +163,9 @@ const char* const kFxPresetParam[5] = { "Drive Preset", "Chorus Preset", "Phaser
 // v1.2: mod matrix
 constexpr int kModSlots = 8;
 const std::vector<std::string>& modSourceNames()
-{ static const std::vector<std::string> v = { "Off", "LFO A", "LFO B", "Velocity", "Mod Wheel", "Random", "Arp Ramp", "Note", "Pitch Bend" }; return v; }
-enum ModSource { msOff, msLfoA, msLfoB, msVelocity, msWheel, msRandom, msArpRamp, msNote, msBend };
+{ static const std::vector<std::string> v = { "Off", "LFO A", "LFO B", "Velocity", "Mod Wheel", "Random", "Arp Ramp", "Note", "Pitch Bend",
+    "Pad Press", "Pad Left-Right", "Pad Up-Down" }; return v; }
+enum ModSource { msOff, msLfoA, msLfoB, msVelocity, msWheel, msRandom, msArpRamp, msNote, msBend, msPadPress, msPadX, msPadY };
 const std::vector<std::string>& modDestNames()
 {
     static const std::vector<std::string> v = { "Cutoff", "Resonance", "Filter Env", "Filter Drive", "Attack", "Decay", "Release", "Level", "Glide",
@@ -381,10 +384,44 @@ public:
             vp.automatable = false;
             pVisStep[i] = addParam (vp);
         }
+        // v1.3 (added last so older projects keep their parameter order): what the drawn pages need, and the MPCe pads.
+        // Presets leave everything from here on alone.
+        firstPageParam = numParams();
+        auto quiet = [&] (mpc::Param q) { q.automatable = false; return addParam (q); };
+        auto tapSwitch = [&] (const std::string& id, const std::string& name) { return quiet (mpc::boolParam (keep (id), keep (name), false)); };
+        for (int i = 0; i < kArpSteps; ++i) pTap[i] = pStepTap[i];
+        for (int s = 0; s < kSlots; ++s) pTap[tStar + s] = tapSwitch ("star_tap_" + std::to_string (s + 1), "Star Tap " + std::to_string (s + 1));
+        pTap[tPrev] = tapSwitch ("preset_prev", "Preset Back");
+        pTap[tNext] = tapSwitch ("preset_next", "Preset Forward");
+        static const char* const rolls[4] = { "Stars", "Drift", "Space", "Sky" };
+        for (int r = 0; r < 4; ++r) pTap[tRoll + r] = tapSwitch ("roll_" + std::to_string (r + 1), std::string ("New ") + rolls[r]);
+        pStarView = quiet (mpc::choiceParam ("star_view", "Star View", { "1", "2", "3", "4", "5", "6", "7", "8" }, 0));
+        pSpaceView = quiet (mpc::choiceParam ("space_view", "Space View", { "Drive", "Chorus", "Phaser", "Delay", "Reverb", "Output" }, 4));
+        pRoutePage = quiet (mpc::choiceParam ("route_page", "Route Page", { "1 to 4", "5 to 8" }, 0));
+        pFigure = numParams();
+        for (int s = 0; s < kSlots; ++s) vis ("vis_figure_" + std::to_string (s + 1), "Vis Figure " + std::to_string (s + 1), kCats);
+        pLit = numParams();
+        for (int s = 0; s < kSlots; ++s) vis ("vis_lit_" + std::to_string (s + 1), "Vis Lit " + std::to_string (s + 1), 2);
+        pPortrait = vis ("vis_portrait", "Vis Portrait", kCats);
+        pPortraitColour = vis ("vis_portrait_colour", "Vis Portrait Colour", kSlots * 2);
+        pPadOn = addParam (mpc::boolParam ("pad_on", "MPCe Pads", false));
+        pPadStyle = addParam (mpc::choiceParam ("pad_style", "Pad Style", { "Hit", "Slide" }, 0));
+        static const char* const cornerId[4] = { "tl", "tr", "ll", "lr" };
+        static const char* const cornerName[4] = { "Pad Top Left", "Pad Top Right", "Pad Low Left", "Pad Low Right" };
+        for (int c = 0; c < 4; ++c)
+            pPadStar[c] = addParam (mpc::choiceParam (keep (std::string ("pad_star_") + cornerId[c]), cornerName[c], cornerStarNames(), c + 1));
+        for (int c = 0; c < 4; ++c) pPadPic[c] = vis (std::string ("vis_pad_") + cornerId[c], "Vis " + std::string (cornerName[c]), 1 + kSlots * kCats);
+        pPadCorner = vis ("vis_pad_corner", "Vis Pad Corner", 6);           // 0 pads off, 1 nothing held, 2-5 the corner under the finger
+        pPadX = quiet (mpc::floatParam ("vis_pad_x", "Vis Pad X", -100, 100, 0, "", 0));
+        pPadY = quiet (mpc::floatParam ("vis_pad_y", "Vis Pad Y", -100, 100, 0, "", 0));
+        pPadPress = quiet (mpc::floatParam ("vis_pad_press", "Vis Pad Press", 0, 100, 0, "%", 0));
+        enableMpe();
+        moved.reset (new std::atomic<bool>[(size_t) numParams()] {});
+        told.reset (new Told[(size_t) numParams()]);
+
         for (const auto& d : modDestNames()) destParam.push_back (paramIndex (d));
         modOff.assign ((size_t) numParams(), 0.0f);
         for (int& v : stepMem) v = asOn;
-        for (int& v : lastVis) v = -1;
 
         // the sound list starts with the built-ins; the worker adds the drive's WAVs and project pools
         for (int i = 0; i < numBuiltIns(); ++i) sounds.push_back ({ std::string(), builtInNames()[(size_t) i], "Built-in", builtInCategory (i), 60.0f });
@@ -397,12 +434,16 @@ public:
         for (int s = 0; s < kSlots; ++s) loadSlotLocked (s);
         fillParams();
         worker = std::thread ([this] { workerLoop(); });
+        for (int i = 0; i < kTaps; ++i) tapValue[i].store (getBool (pTap[i]));
+        for (int s = 0; s < kSlots; ++s) seenCat[s].store (getInt (slotCat[s]));
+        screen = std::thread ([this] { screenLoop(); });
     }
 
     ~Constellation() override
     {
         { std::lock_guard<std::mutex> l (wakeMutex); quit = true; }
-        wake.notify_all();
+        wake.notify_all(); screenWake.notify_all();
+        if (screen.joinable()) screen.join();
         if (worker.joinable()) worker.join();
     }
 
@@ -410,6 +451,7 @@ public:
     {
         sr = sampleRate;
         engine.prepare (sr);
+        mpeIn.reset(); pads.reset(); for (int& n : padNote) n = -1;
         mOut[0].prepare (sr); mOut[1].prepare (sr); spec.prepare (sr); clock.prepare (sr);
     }
     void reset() override { engine.allNotesOff(); clock.holdFor (sr, 2.0); }
@@ -426,8 +468,9 @@ public:
         if (const int d = diceReq.exchange (0)) { doDice (d); poke(); }
         if (const uint32_t c = catReq.exchange (0)) { pickFromCategories (c); poke(); }
         if (const uint32_t f = fxReq.exchange (0)) applyFxPresets (f);
-        if (const uint32_t st = stepReq.exchange (0)) tapSteps (st);
+        if (const uint32_t t = tapReq.exchange (0)) doTaps (t);
         applyStrip();
+        updatePads();
         const auto& t = ctx.transport;
         updateMod (n, t.valid && t.playing && t.ppqValid, t.ppqValid ? t.ppqPos : 0.0, (t.valid && t.tempoValid) ? t.bpm : 120.0);
         fillParams();
@@ -438,8 +481,10 @@ public:
             const auto& ev = ctx.midi[e];
             const int at = std::clamp (ev.sampleOffset, 0, n);
             if (at > pos) { engine.process (L + pos, R + pos, at - pos); pos = at; }
-            if (ev.isNoteOn()) { engine.noteOn (ev.note(), ev.velocity() / 127.0f); lastVelocity = ev.velocity() / 127.0f; lastNote = (float) ev.note(); rndNow = rnd() * 2 - 1; }
-            else if (ev.isNoteOff()) engine.noteOff (ev.note());
+            if (mpeIn.handle (ev)) { padMoved (ev.channel()); continue; }
+            if (ev.isNoteOn()) { padDown (ev); engine.noteOn (ev.note(), ev.velocity() / 127.0f); lastVelocity = ev.velocity() / 127.0f; lastNote = (float) ev.note(); rndNow = rnd() * 2 - 1; }
+            else if (ev.isNoteOff()) { padUp (ev); engine.noteOff (ev.note()); }
+            else if (ev.status() == 0xD0) plainPress = ev.data[1] / 127.0f;
             else if (ev.isAllNotesOff()) engine.allNotesOff();
             else if (ev.isPitchBend()) { bendNow = (((ev.data[2] << 7) | ev.data[1]) - 8192) / 8192.0f; engine.pitchBend (bendNow); }
             else if (ev.isController() && ev.controller() == 1) { wheel = ev.controllerValue() / 127.0f; engine.modWheel (wheel); }
@@ -451,6 +496,9 @@ public:
 
     void parameterChanged (int index, float plain) override
     {
+        // a project or program restore writes Preset first, then every other parameter: tap switches it moves are not taps
+        if (index == pPreset && isEcho (index, plain)) return;
+        if (index == pPreset && ! stepping) tapsFrom.store (nowMs() + 300);
         if (index == pPreset) { if (! applying) applyPreset ((int) std::lround (plain) - 1); return; }
         if (plain >= 0.5f)
         {
@@ -459,10 +507,10 @@ public:
             if (index == pDiceFx) { diceReq.fetch_or (4); return; }
             if (index == pDiceAll) { diceReq.fetch_or (8 | 1 | 2 | 4); return; }
         }
-        for (int f = 0; f < 5; ++f) if (index == pFxPre[f]) { if (! applying) fxReq.fetch_or (1u << f); return; }
-        if (plain >= 0.5f) for (int i = 0; i < kArpSteps; ++i) if (index == pStepTap[i]) { stepReq.fetch_or (1u << i); return; }
+        for (int f = 0; f < 5; ++f) if (index == pFxPre[f]) { if (! applying && ! isEcho (index, plain)) fxReq.fetch_or (1u << f); return; }
+        for (int i = 0; i < kTaps; ++i) if (index == pTap[i]) { tapped (i, plain >= 0.5f); return; }
         for (int s = 0; s < kSlots; ++s) if (index == slot[s].sound) { slotDirty.fetch_or (1u << s); poke(); return; }
-        for (int s = 0; s < kSlots; ++s) if (index == slotCat[s] && ! applying) { catReq.fetch_or (1u << s); return; }
+        for (int s = 0; s < kSlots; ++s) if (index == slotCat[s]) { if (seenCat[s].exchange ((int) std::lround (plain)) != (int) std::lround (plain) && ! applying) catReq.fetch_or (1u << s); return; }
     }
 
     bool formatValue (int index, float plain, std::string& out) override
@@ -474,7 +522,16 @@ public:
             if (index == slot[s].root) { const int v = (int) std::lround (plain); out = v == 0 ? "Auto" : noteName ((float) (v + 11)); return true; }
             if (index == slot[s].info) { std::lock_guard<std::mutex> l (infoMutex); out = info[s].empty() ? "-" : info[s]; return true; }
         }
+#ifdef CONSTELLATION_MPC_SCREEN      // the MPC shows this text as it is; the desktop bridge adds the units itself
+        const auto& p = param (index);
+        if (p.kind != mpc::Param::Kind::Float || p.unit.empty()) return false;
+        const bool ms = p.unit == "ms" && plain >= 999.5f, khz = p.unit == "Hz" && plain >= 999.5f;
+        if (ms || khz) { char t[32]; std::snprintf (t, sizeof t, plain >= 9995.0f ? "%.0f %s" : "%.1f %s", plain / 1000.0, ms ? "s" : "kHz"); out = t; }
+        else out = p.display (plain) + (p.unit == "%" ? "" : " ") + p.unit;
+        return true;
+#else
         return false;
+#endif
     }
 
     // state: the file behind each slot, so a re-sorted drive still finds it
@@ -494,7 +551,8 @@ public:
     {
         std::lock_guard<std::mutex> l (workMutex);
         clock.holdFor (sr, 2.0);
-        presetReq.store (0); diceReq.store (0); catReq.store (0); diceGo.store (0); catGo.store (0); fxReq.store (0); stepReq.store (0);   // a restore wins over pending rolls
+        presetReq.store (0); diceReq.store (0); catReq.store (0); diceGo.store (0); catGo.store (0); fxReq.store (0); tapReq.store (0);   // a restore wins over pending rolls
+        for (int i = pFigure; i <= pPadPress; ++i) reshow (i);
         lastStrip = get (pStrip);                      // the restored Cutoff / Space win over the strip
         if (size < 4 || std::memcmp (d, "CST1", 4) != 0) return;
         size_t at = 4;
@@ -510,7 +568,18 @@ public:
         poke();
     }
 
+    // the plugin's own changes: the value, and a note that the MPC has to be told (see "telling the MPC")
+    void set (int i, float plain) { if (i >= 0 && i < numParams()) setNormalised (i, param (i).toNormalised (plain)); }
+    void setNormalised (int i, float v)
+    {
+        if (i < 0 || i >= numParams()) return;
+        const float before = getNormalised (i);
+        mpc::Plugin::setNormalised (i, v);
+        if (getNormalised (i) != before) reshow (i);
+    }
+
     // for the offline tests
+    int firstPage() const { return firstPageParam; }
     Engine& eng() { return engine; }
     int soundCount() { std::lock_guard<std::mutex> l (infoMutex); return (int) sounds.size(); }
     int catCount (int c) { return categorySize (c); }
@@ -534,7 +603,7 @@ private:
         info.name = "Constellation";
         info.vendor = "ECHOSCAPE";
         info.uniqueId = MPC_FOURCC ('E', 'C', 's', 't');
-        info.version = 1200;
+        info.version = 1300;
         info.isInstrument = true;
         info.numInputs = 0;
         info.numOutputs = 2;
@@ -659,6 +728,7 @@ private:
         // back to defaults (except the preset selector and the visuals)
         for (int k = 0; k < numParams(); ++k)
         {
+            if (k >= firstPageParam) break;
             if (k == pPreset || k == pStepMode || param (k).name.rfind ("Vis ", 0) == 0) continue;
             set (k, param (k).def);
         }
@@ -746,7 +816,9 @@ private:
         }
         bool changed;
         { std::lock_guard<std::mutex> l (infoMutex); changed = info[s] != t; info[s] = t; }
-        if (changed) requestDisplayUpdate();
+        figure[s].store (smp ? cat : catAny);
+        reshow (slot[s].sound);
+        if (changed) { set (slot[s].info, getBool (slot[s].info) ? 0.0f : 1.0f); requestDisplayUpdate(); }    // the switch makes the MPC read the text again
     }
 
     // ------------------------------------------------------------ categories
@@ -823,6 +895,7 @@ private:
             scanned = true;
             rebuildCategoriesLocked();
         }
+        for (int s = 0; s < kSlots; ++s) reshow (slot[s].sound);
         requestDisplayUpdate();
         while (true)
         {
@@ -865,26 +938,32 @@ private:
     float rnd() { rs = rs * 1664525u + 1013904223u + (uint32_t) std::chrono::steady_clock::now().time_since_epoch().count(); return (rs >> 8) / 16777216.0f; }
     void setN (int k, float n01) { setNormalised (k, std::clamp (n01, 0.0f, 1.0f)); }
 
+    // the sounds a roll may use, as places in the full list
+    std::vector<int> dicePool()
+    {
+        std::vector<int> pool;
+        const int src = getInt (pDiceSrc);
+        {
+            std::lock_guard<std::mutex> l (infoMutex);
+            for (size_t i = 0; i < sounds.size(); ++i)
+            {
+                const std::string& so = sounds[i].source;
+                const bool ok = src == 0 || (src == 1 && so == "Built-in") || (src == 2 && so == "My Samples") || (src == 3 && so.rfind ("Pool:", 0) == 0);
+                const int dc = getInt (pDiceCat);
+                if (ok && (dc == catAny || sounds[i].cat == dc)) pool.push_back ((int) i + 1);
+            }
+        }
+        if (pool.empty()) for (int i = 0; i < numBuiltIns(); ++i) pool.push_back (i + 1);
+        return pool;
+    }
+
     void doDice (int what)
     {
         const float amt = get (pDiceAmt) / 100.0f;
         applying = true;
         if (what & 1)
         {   // new sounds for the unlocked slots (Dice Amount = how many of them change)
-            std::vector<int> pool;
-            const int src = getInt (pDiceSrc);
-            {
-                std::lock_guard<std::mutex> l (infoMutex);
-                for (size_t i = 0; i < sounds.size(); ++i)
-                {
-                    const std::string& so = sounds[i].source;
-                    const bool ok = src == 0 || (src == 1 && so == "Built-in") || (src == 2 && so == "My Samples") || (src == 3 && so.rfind ("Pool:", 0) == 0);
-                    const int dc = getInt (pDiceCat);
-                    if (ok && (dc == catAny || sounds[i].cat == dc)) pool.push_back ((int) i + 1);
-                }
-            }
-            if (pool.empty()) for (int i = 0; i < numBuiltIns(); ++i) pool.push_back (i + 1);
-            bool any = false;
+            const std::vector<int> pool = dicePool();
             for (int s = 0; s < kSlots; ++s)
             {
                 if (getBool (slot[s].lock)) continue;
@@ -902,9 +981,7 @@ private:
                 set (slot[s].weight, 30.0f + rnd() * 70.0f);
                 set (slot[s].reverse, rnd() < 0.08f * amt ? 1.0f : 0.0f);
                 slotDirty.fetch_or (1u << s);
-                any = true;
             }
-            (void) any;
         }
         if (what & 2)
         {   // variation amounts, scaled by Dice Amount (kept musical: pitch drift and octaves stay modest)
@@ -926,6 +1003,7 @@ private:
         }
         if (what & 4)
         {
+            for (int f : pFxPre) set (f, 0.0f);         // the effects no longer match a named preset
             set (pChMix, rnd() < 0.6f ? rnd() * 50.0f * amt : 0.0f); set (pChMode, (float) (int) (rnd() * 5)); setN (pChRate, rnd() * 0.6f);
             set (pPhMix, rnd() < 0.35f ? rnd() * 45.0f * amt : 0.0f); setN (pPhRate, rnd() * 0.5f); setN (pPhCentre, rnd());
             set (pDlMix, rnd() < 0.7f ? rnd() * 35.0f * amt : 0.0f); set (pDlTime, (float) (int) (1 + rnd() * 9)); set (pDlFb, 15.0f + rnd() * 50.0f);
@@ -1013,6 +1091,125 @@ private:
         }
         applying = false;
     }
+    // The MPC sends one tap on a button as two writes, 30-140 ms apart (finger down, finger up). So a tap switch is a
+    // plain toggle and every change of it is one tap: the second write repeats the value and does nothing, however long the
+    // finger stays down. A switch that springs back to 0 would see two presses, and a step would flip and flip back.
+    void tapped (int i, bool on)
+    {
+        if (tapValue[i].exchange (on) == on) return;
+        const int64_t now = nowMs();
+        if (now < tapsFrom.load() || now - tapTime[i].load() < 200) return;     // 200 ms: in case the finger-up write flips it back
+        tapTime[i].store (now);
+        tapReq.fetch_or (1u << i);
+    }
+    static int64_t nowMs() { return std::chrono::duration_cast<std::chrono::milliseconds> (std::chrono::steady_clock::now().time_since_epoch()).count(); }
+
+    void doTaps (uint32_t t)
+    {
+        if (const uint32_t steps = t & 0xFFFFu) tapSteps (steps);
+        for (int s = 0; s < kSlots; ++s) if (t & (1u << (tStar + s))) tapStar (s);
+        for (int d : { tPrev, tNext })
+            if (t & (1u << d))
+            {
+                const int n = (int) presets().size(), i = getInt (pPreset) - 1 + (d == tNext ? 1 : n - 1);
+                stepping = true; set (pPreset, (float) (i % n + 1)); stepping = false;
+            }
+        static const int rolls[4] = { 1, 2, 4, 15 };
+        for (int r = 0; r < 4; ++r) if (t & (1u << (tRoll + r))) doDice (rolls[r]);
+        poke();
+    }
+    // a tap on a star in the sky lights it or puts it out, and an empty place gets a new sound. The STAR page follows.
+    void tapStar (int s)
+    {
+        set (pStarView, (float) s);
+        if (getInt (slot[s].sound) > 0) { set (slot[s].on, getBool (slot[s].on) ? 0.0f : 1.0f); return; }
+        const int c = getInt (slotCat[s]), n = categorySize (c);
+        const std::vector<int> pool = dicePool();
+        const int v = c != catAny ? (n > 0 ? 1 + std::min (n - 1, (int) (rnd() * n)) : 0) : pool[(size_t) std::min ((int) pool.size() - 1, (int) (rnd() * pool.size()))];
+        applying = true; set (slot[s].sound, (float) v); set (slot[s].on, 1.0f); applying = false;
+    }
+
+    // ------------------------------------------------------------ telling the MPC
+    // The MPC redraws a control only when the plugin reports its new value. Every change the plugin makes itself goes through
+    // set() / setNormalised() above, which mark it, and the screen thread reports it. Changes the MPC makes don't come this way.
+    void reshow (int i) { if (moved && ! (i >= pVisOrbit && i < pVisSpec + vis::Spectrum::kBands)) moved[(size_t) i].store (true); }   // the old meters are not drawn
+    // The MPC writes a reported value straight back. For a control that acts when written, that is not the user.
+    bool isEcho (int i, float plain) const
+    {
+        const Told& t = told[(size_t) i];
+        return nowMs() - t.when.load() < 700 && std::fabs (t.plain.load() - plain) < 0.01f;
+    }
+
+    // Reporting can wait on the MPC's screen thread, so it has its own thread: never the audio thread, and never while holding
+    // workMutex (which a project save needs).
+    void screenLoop()
+    {
+        while (true)
+        {
+            {
+                std::unique_lock<std::mutex> lk (wakeMutex);
+                if (screenWake.wait_for (lk, std::chrono::milliseconds (30), [this] { return quit; })) return;
+            }
+            if (! picturesReady.load()) continue;           // nothing to report before the first audio blocks (the MPC is still loading us)
+            for (int i = 0; i < numParams(); ++i)
+            {
+                if (! moved[(size_t) i].load (std::memory_order_relaxed) || ! moved[(size_t) i].exchange (false)) continue;
+                told[(size_t) i].plain.store (get (i)); told[(size_t) i].when.store (nowMs());
+                notifyHostParameterChanged (i);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ MPCe pads
+    static const std::vector<std::string>& cornerStarNames()
+    { static const std::vector<std::string> v = { "Comet picks", "Star 1", "Star 2", "Star 3", "Star 4", "Star 5", "Star 6", "Star 7", "Star 8" }; return v; }
+    void updatePads()
+    {
+        mpc::MpeSettings m = mpe();
+        const bool on = getBool (pPadOn);
+        if (on) m.enabled = true;                           // one switch: the corners need a channel for every note
+        if (on != pads.on() || m.enabled != mpeIn.enabled()) { engine.clearForced(); engine.clearExpression(); mpeIn.reset(); for (int& n : padNote) n = -1; }
+        mpeIn.setSettings (m);
+        pads.set (on, getInt (pPadStyle) == 1);
+    }
+    int cornerStar (int corner) const { return corner < 0 ? -1 : getInt (pPadStar[corner]) - 1; }
+    void padDown (const mpc::MidiEvent& ev)
+    {
+        const int ch = ev.channel(), note = ev.note();
+        plainPress = 0;
+        if (! mpeIn.enabled()) return;
+        padNote[ch] = note; padVel[ch] = ev.velocity() / 127.0f;
+        pads.noteOn (ch);
+        padCorner[ch] = pads.corner (ch);
+        engine.setForced (note, pads.on() ? cornerStar (padCorner[ch]) : -1);
+        express (ch);
+    }
+    void padUp (const mpc::MidiEvent& ev) { if (! mpeIn.enabled()) return; pads.noteOff (ev.channel()); if (padNote[ev.channel()] == ev.note()) padNote[ev.channel()] = -1; }
+    void padMoved (int ch)
+    {
+        const bool own = mpeIn.settings().isNoteChannel (ch);
+        if (! own) { bendNow = mpeIn.masterBend(); engine.pitchBend (bendNow); }
+        pads.move (ch, own ? mpeIn.bend (ch) : 0.0f, mpeIn.slide (ch));
+        if (padNote[ch] < 0) return;
+        express (ch);
+        const int c = pads.corner (ch);
+        if (pads.on() && getInt (pPadStyle) == 1 && c >= 0 && c != padCorner[ch])
+        {   // the finger slid to another corner: its star joins in
+            const int s = cornerStar (c);
+            engine.setForced (padNote[ch], s);
+            if (s >= 0) engine.alsoPlay (padNote[ch], padVel[ch], s);
+        }
+        if (c >= 0) padCorner[ch] = c;
+    }
+    void express (int ch)
+    {
+        const mpc::MpePerformance m = mpePerformance();
+        const bool corners = pads.on();                     // the corners own the position, so it neither bends nor filters
+        engine.setExpression (padNote[ch], corners ? 0.0f : mpeIn.bendSemitones (ch), m.pressOn ? mpeIn.pressure (ch) : 0.0f,
+                              corners || ! m.slideOn ? 0.0f : mpeIn.slide (ch) * 2 - 1 - (2 * mpc::dsp::MpeInput::kSlideNeutral - 1));
+    }
+    float padPress() const { return mpeIn.enabled() ? std::max (mpeIn.pressure (pads.on() ? pads.shownChannel() : mpeIn.settings().firstNoteChannel()), plainPress) : plainPress; }
+
     // a tap on a step block: On / Off toggles the step (it comes back as the type it had), Cycle steps through every type
     void tapSteps (uint32_t mask)
     {
@@ -1026,8 +1223,7 @@ private:
             else if (cur == asRest) next = stepMem[i] == asRest ? asOn : stepMem[i];
             else { stepMem[i] = cur; next = asRest; }
             set (pArpStep[i], (float) next);
-            set (pStepTap[i], 0.0f);
-            if (! getBool (pArpOn)) set (pArpOn, 1.0f);        // tapping a step means you want to hear the pattern
+            set (pArpOn, 1.0f);                 // tapping a step means you want to hear the pattern
         }
     }
     float lfoShapeValue (int shape, double ph, int l)
@@ -1081,6 +1277,9 @@ private:
                 case msArpRamp: v = step < 0 ? 0.0f : (float) (step % steps) / (float) std::max (1, steps - 1); break;
                 case msNote: v = std::clamp ((lastNote - 60.0f) / 24.0f, -1.0f, 1.0f); break;
                 case msBend: v = bendNow; break;
+                case msPadPress: v = padPress(); break;
+                case msPadX: v = pads.shownX(); break;
+                case msPadY: v = pads.shownY(); break;
                 default: break;
             }
             const int d = std::clamp (getInt (pModDst[m]), 0, (int) destParam.size() - 1);
@@ -1117,33 +1316,50 @@ private:
     }
 
     // ------------------------------------------------------------ visuals
-    void show (int index, int value, int k) { if (lastVis[k] != value) { lastVis[k] = value; set (index, (float) value); } }
+    void show (int index, float value) { if (std::fabs (get (index) - value) > 0.01f) set (index, value); }     // checked against the value itself, so a stray touch can't stick
     void updateVisuals()
     {
         for (int s = 0; s < kSlots; ++s)
         {
             const uint32_t h = engine.slotHits[s].load (std::memory_order_relaxed);
             if (h != lastHits[s]) { lastHits[s] = h; flash[s] = 7; }
-            show (pVisSlot + s, flash[s], s);
+            show (pVisSlot + s, flash[s]);
             if (flash[s] > 0) --flash[s];
         }
-        show (pVisNow, engine.lastSlot.load (std::memory_order_relaxed) + 1, 8);
+        show (pVisNow, engine.lastSlot.load (std::memory_order_relaxed) + 1);
         const uint32_t tot = engine.totalHits.load (std::memory_order_relaxed);
-        show (pVisOrbit, (int) (tot % 24), 9);
-        show (pVisArp, engine.arpStepNow.load (std::memory_order_relaxed) + 1, 10);
+        show (pVisOrbit, (int) (tot % 24));
+        show (pVisArp, engine.arpStepNow.load (std::memory_order_relaxed) + 1);
         {
             const int now = engine.arpStepNow.load (std::memory_order_relaxed), len = getInt (pArpSteps);
             for (int i = 0; i < kArpSteps; ++i)
             {
                 const int state = i >= len ? 2 : (getBool (pArpOn) && i == now ? 1 : 0);
                 const int v = getInt (pArpStep[i]) + 8 * state;
-                if (getInt (pVisStep[i]) != v) set (pVisStep[i], (float) v);       // checked against the value itself, so a stray touch can't stick
+                show (pVisStep[i], v);
             }
         }
-        show (pVisOut, vis::level (std::max (mOut[0].env, mOut[1].env), -48.0f, 16), 11);
-        for (int b = 0; b < vis::Spectrum::kBands; ++b) show (pVisSpec + b, spec.band (b, 12), 12 + b);
+        for (int s = 0; s < kSlots; ++s) { show (pFigure + s, figure[s].load()); show (pLit + s, lit (s) ? 1 : 0); }
+        {
+            const int s = getInt (pStarView);
+            show (pPortrait, figure[s].load()); show (pPortraitColour, s + (lit (s) ? 0 : kSlots));
+        }
+        for (int c = 0; c < 4; ++c)
+        {
+            const int s = cornerStar (c);
+            show (pPadPic[c], s < 0 ? 0 : 1 + s * kCats + figure[s].load());
+        }
+        show (pPadCorner, ! pads.on() ? 0 : 2 + std::max (-1, pads.shownCorner()));
+        const bool touching = pads.on() && padNote[pads.shownChannel()] >= 0;
+        show (pPadX, touching ? std::round (pads.shownX() * 100) : 0); show (pPadY, touching ? std::round (pads.shownY() * 100) : 0);
+        show (pPadPress, touching ? std::round (padPress() * 100) : 0);
+        picturesReady.store (true);
+        show (pVisOut, vis::level (std::max (mOut[0].env, mOut[1].env), -48.0f, 16));
+        for (int b = 0; b < vis::Spectrum::kBands; ++b) show (pVisSpec + b, spec.band (b, 12));
         mOut[0].flush(); mOut[1].flush(); spec.flush();
     }
+
+    bool lit (int s) const { return getBool (slot[s].on) && getInt (slot[s].sound) > 0; }
 
     // params
     int pPreset, pDiceSlots, pDiceVar, pDiceFx, pDiceAll, pDiceAmt, pDiceSrc;
@@ -1166,8 +1382,26 @@ private:
     // v1.2
     int pFxPre[5] {}, pStepMode = 0, pStepTap[kArpSteps] {}, pModSrc[kModSlots] {}, pModDst[kModSlots] {}, pModAmt[kModSlots] {};
     int pMLfoShape[2] {}, pMLfoSync[2] {}, pMLfoRate[2] {}, pVisStep[kArpSteps] {};
-    std::atomic<uint32_t> fxReq { 0 }, stepReq { 0 };
+    std::atomic<uint32_t> fxReq { 0 }, tapReq { 0 };
     int stepMem[kArpSteps] {};
+    // v1.3
+    enum Tap { tStar = kArpSteps, tPrev = tStar + kSlots, tNext, tRoll, kTaps = tRoll + 4 };
+    int firstPageParam = 0, pTap[kTaps] {}, pStarView = 0, pSpaceView = 0, pRoutePage = 0, pFigure = 0, pLit = 0, pPortrait = 0, pPortraitColour = 0;
+    int pPadOn = 0, pPadStyle = 0, pPadStar[4] {}, pPadPic[4] {}, pPadCorner = 0, pPadX = 0, pPadY = 0, pPadPress = 0;
+    struct Told { std::atomic<float> plain { -1e9f }; std::atomic<int64_t> when { -100000 }; };
+    std::unique_ptr<Told[]> told;
+    std::unique_ptr<std::atomic<bool>[]> moved;             // values the plugin changed itself, for the screen thread to report
+    std::atomic<int> figure[kSlots] {}, seenCat[kSlots] {};
+    bool stepping = false;                                  // the preset arrows are writing Preset
+    mpc::dsp::MpeInput mpeIn;
+    MpcePads pads;
+    int padNote[16] { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, padCorner[16] {};
+    float padVel[16] {}, plainPress = 0;
+    std::atomic<bool> tapValue[kTaps] {};               // the tap switches as last written
+    std::atomic<int64_t> tapTime[kTaps] {}, tapsFrom { 0 };
+    std::atomic<bool> picturesReady { false };
+    std::condition_variable screenWake;
+    std::thread screen;
     std::vector<int> destParam, modTouched;
     std::vector<float> modOff;
     double mlfoPhase[2] {}; float mlfoHold[2] {}, mlfoPrev[2] {}, mlfoNext[2] {};
@@ -1196,7 +1430,6 @@ private:
     vis::Meter mOut[2];
     vis::Spectrum spec;
     vis::Clock clock;
-    int lastVis[64];
 };
 
 MPC_PLUGIN_ENTRY (Constellation)
