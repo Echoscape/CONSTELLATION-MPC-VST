@@ -158,6 +158,7 @@ cmake --build build-win
 
 - **`build/clap-host-test build/out/Constellation.clap`** loads the plugin like a DAW would. It checks all 260 parameters and plays every built-in sound to confirm it lands on the played note. It also round-trips the saved state and checks that dice changes reach the host.
 - **`mpc/tests/v12_test.cpp`** plays all 40 presets and checks the FX presets, both tap modes, the step blocks' display and the mod matrix (LFO and velocity routes).
+- **`mpc/tests/step_tap_test.cpp`** drives the STEPS boxes the way an MPC does: two presses per tap, and reported values echoed back.
 - **Results for 1.2.0:**
   - the test host passes (328 parameters);
   - 86 of 89 pitched notes are in key across all 48 built-ins (the misses are chord and noise sounds the pitch detector can't read);
@@ -167,6 +168,7 @@ cmake --build build-win
 
 ## Changelog
 
+- **1.2.2 (MPC, not yet confirmed on hardware):** the STEPS boxes. An MPC sends one tap as two presses, so a step switched and switched straight back. One tap now counts once, and the boxes report their picture to the MPC so they redraw.
 - **1.2:** STEPS touch step sequencer, 8-route mod matrix with two LFOs, an FX Preset knob on every FX page, 16 new built-in sounds (808s, basses, pianos, bells, chip) and 27 presets by instrument type. A ready-made MPC zip.
 - **1.1.1:** desktop VST3 and CLAP versions; store images. Fix: a new instance or a newly picked preset no longer pulls Cutoff down to 184 Hz and Space to 0% (the XY strip fired once at start-up).
 - **1.1:** sound categories per slot, a one-shot folder, pitch detection so every sound plays in key, and the one-shot organiser.

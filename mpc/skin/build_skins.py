@@ -154,9 +154,11 @@ def steps(P):
     for i in range(16):
         x, y = block_xy(i)
         c += nk.film_strip("blk %d" % i, "blk_", P("Vis Step %d" % (i + 1)), 24, x, y, BLK_W, BLK_H)
-    for i in range(16):   # on top of the blocks: an invisible pad that sends one tap per touch
+    # on top of the blocks: an invisible toggle, whose every change is one tap (not a ResetOnGestureEnd button: the MPC
+    # presses those twice per touch, see stepTapped in Constellation.cpp)
+    for i in range(16):
         x, y = block_xy(i)
-        c.append(nk.button("tap %d" % i, "blank.png", "blank.png", "ResetOnGestureEnd/" + P("Step Tap %d" % (i + 1)), 1, 1, x, y, BLK_W, BLK_H))
+        c.append(nk.button("tap %d" % i, "blank.png", "blank.png", P("Step Tap %d" % (i + 1)), 1, 1, x, y, BLK_W, BLK_H))
     c.append(nk.text("s hint", "ON / OFF: A TAP MUTES OR UNMUTES A STEP     CYCLE: EACH TAP = NEXT STEP TYPE     Q1-Q16 TURN THE STEPS",
                      22, 586, 1240, 34, 22, (220, 214, 255)))
     return c

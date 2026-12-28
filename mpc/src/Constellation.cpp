@@ -397,12 +397,15 @@ public:
         for (int s = 0; s < kSlots; ++s) loadSlotLocked (s);
         fillParams();
         worker = std::thread ([this] { workerLoop(); });
+        for (int i = 0; i < kArpSteps; ++i) tapValue[i].store (getBool (pStepTap[i]));
+        screen = std::thread ([this] { screenLoop(); });
     }
 
     ~Constellation() override
     {
         { std::lock_guard<std::mutex> l (wakeMutex); quit = true; }
-        wake.notify_all();
+        wake.notify_all(); screenWake.notify_all();
+        if (screen.joinable()) screen.join();
         if (worker.joinable()) worker.join();
     }
 
@@ -451,6 +454,8 @@ public:
 
     void parameterChanged (int index, float plain) override
     {
+        // a project or program restore writes Preset first, then every other parameter: tap switches it moves are not taps
+        if (index == pPreset) tapsFrom.store (nowMs() + 300);
         if (index == pPreset) { if (! applying) applyPreset ((int) std::lround (plain) - 1); return; }
         if (plain >= 0.5f)
         {
@@ -460,7 +465,7 @@ public:
             if (index == pDiceAll) { diceReq.fetch_or (8 | 1 | 2 | 4); return; }
         }
         for (int f = 0; f < 5; ++f) if (index == pFxPre[f]) { if (! applying) fxReq.fetch_or (1u << f); return; }
-        if (plain >= 0.5f) for (int i = 0; i < kArpSteps; ++i) if (index == pStepTap[i]) { stepReq.fetch_or (1u << i); return; }
+        for (int i = 0; i < kArpSteps; ++i) if (index == pStepTap[i]) { stepTapped (i, plain >= 0.5f); return; }
         for (int s = 0; s < kSlots; ++s) if (index == slot[s].sound) { slotDirty.fetch_or (1u << s); poke(); return; }
         for (int s = 0; s < kSlots; ++s) if (index == slotCat[s] && ! applying) { catReq.fetch_or (1u << s); return; }
     }
@@ -534,7 +539,7 @@ private:
         info.name = "Constellation";
         info.vendor = "ECHOSCAPE";
         info.uniqueId = MPC_FOURCC ('E', 'C', 's', 't');
-        info.version = 1200;
+        info.version = 1220;
         info.isInstrument = true;
         info.numInputs = 0;
         info.numOutputs = 2;
@@ -1013,6 +1018,43 @@ private:
         }
         applying = false;
     }
+    // The MPC sends one tap on a button as two writes, 30-140 ms apart (finger down, finger up). So a step's tap switch is a
+    // plain toggle and every change of it is one tap: the second write repeats the value and does nothing, however long the
+    // finger stays down. A switch that springs back to 0 would see two presses, and the step would flip and flip back.
+    void stepTapped (int i, bool on)
+    {
+        if (tapValue[i].exchange (on) == on) return;
+        const int64_t now = nowMs();
+        if (now < tapsFrom.load() || now - tapTime[i].load() < 200) return;     // 200 ms: in case the finger-up write flips it back
+        tapTime[i].store (now);
+        stepReq.fetch_or (1u << i);
+    }
+    static int64_t nowMs() { return std::chrono::duration_cast<std::chrono::milliseconds> (std::chrono::steady_clock::now().time_since_epoch()).count(); }
+
+    // The MPC redraws a button only when the plugin reports its new value. Reporting can wait on the MPC's screen thread, so it
+    // has its own thread: never the audio thread, and never while holding workMutex (which a project save needs).
+    void screenLoop()
+    {
+        float told[kArpSteps];
+        for (float& v : told) v = -1.0f;
+        while (true)
+        {
+            {
+                std::unique_lock<std::mutex> lk (wakeMutex);
+                if (screenWake.wait_for (lk, std::chrono::milliseconds (30), [this] { return quit; })) return;
+            }
+            if (! picturesReady.load()) continue;           // nothing to report before the first audio blocks (the MPC is still loading us)
+            const uint32_t moved = stepMoved.exchange (0);
+            for (int i = 0; i < kArpSteps; ++i)
+            {
+                if (moved & (1u << i)) notifyHostParameterChanged (pArpStep[i]);
+                const float v = getNormalised (pVisStep[i]);
+                if (v != told[i]) { told[i] = v; notifyHostParameterChanged (pVisStep[i]); }
+            }
+            if (moved & kArpOnMoved) notifyHostParameterChanged (pArpOn);
+        }
+    }
+
     // a tap on a step block: On / Off toggles the step (it comes back as the type it had), Cycle steps through every type
     void tapSteps (uint32_t mask)
     {
@@ -1026,8 +1068,9 @@ private:
             else if (cur == asRest) next = stepMem[i] == asRest ? asOn : stepMem[i];
             else { stepMem[i] = cur; next = asRest; }
             set (pArpStep[i], (float) next);
-            set (pStepTap[i], 0.0f);
-            if (! getBool (pArpOn)) set (pArpOn, 1.0f);        // tapping a step means you want to hear the pattern
+            uint32_t moved = 1u << i;
+            if (! getBool (pArpOn)) { set (pArpOn, 1.0f); moved |= kArpOnMoved; }        // tapping a step means you want to hear the pattern
+            stepMoved.fetch_or (moved);
         }
     }
     float lfoShapeValue (int shape, double ph, int l)
@@ -1139,6 +1182,7 @@ private:
                 const int v = getInt (pArpStep[i]) + 8 * state;
                 if (getInt (pVisStep[i]) != v) set (pVisStep[i], (float) v);       // checked against the value itself, so a stray touch can't stick
             }
+            picturesReady.store (true);
         }
         show (pVisOut, vis::level (std::max (mOut[0].env, mOut[1].env), -48.0f, 16), 11);
         for (int b = 0; b < vis::Spectrum::kBands; ++b) show (pVisSpec + b, spec.band (b, 12), 12 + b);
@@ -1168,6 +1212,13 @@ private:
     int pMLfoShape[2] {}, pMLfoSync[2] {}, pMLfoRate[2] {}, pVisStep[kArpSteps] {};
     std::atomic<uint32_t> fxReq { 0 }, stepReq { 0 };
     int stepMem[kArpSteps] {};
+    static constexpr uint32_t kArpOnMoved = 1u << kArpSteps;
+    std::atomic<bool> tapValue[kArpSteps] {};               // the tap switches as last written
+    std::atomic<int64_t> tapTime[kArpSteps] {}, tapsFrom { 0 };
+    std::atomic<uint32_t> stepMoved { 0 };                  // steps a tap changed, for the screen thread to report
+    std::atomic<bool> picturesReady { false };
+    std::condition_variable screenWake;
+    std::thread screen;
     std::vector<int> destParam, modTouched;
     std::vector<float> modOff;
     double mlfoPhase[2] {}; float mlfoHold[2] {}, mlfoPrev[2] {}, mlfoNext[2] {};
