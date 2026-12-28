@@ -2,9 +2,9 @@
 
 **One-shot randomiser for the Akai MPC, now also as VST3 and CLAP.** Every note you play can pick a different one-shot, and whichever sound plays, it lands in key.
 
-![Constellation on the MPC, PERFORM page](docs/images/perform.png)
+![Constellation on the MPC, SKY page](docs/images/sky.png)
 
-<img src="docs/images/tile.png" width="270" alt="Constellation tile for the MPC Instruments browser">
+<img src="thumbnails/mpc-tile-270x110.png" width="270" alt="Constellation tile for the MPC Instruments browser">
 
 By **ECHOSCAPE** · [www.thumpermusic.us](https://www.thumpermusic.us)
 
@@ -12,13 +12,14 @@ By **ECHOSCAPE** · [www.thumpermusic.us](https://www.thumpermusic.us)
 
 ## What it does
 
-- **Eight slots ("planets")**, each holding a one-shot: one of the 48 built-in sounds, your own WAVs, or a sample from a saved MPC project's pool.
+- **Eight stars in a night sky.** Each star is a slot holding a one-shot: one of the 48 built-in sounds, your own WAVs, or a sample from a saved MPC project's pool.
 - **Sorted by sound type.** Every slot has a Category (Bass, Lead, Pluck, Pad, Keys, Bell, Chord, Arp, Brass, Strings, Guitar, Vocal, Synth, FX, Other). Pick "Pluck" and that slot only ever plays plucks.
 - **Always in key.** The pitch of every one-shot is measured, and the key in its file name is used as a cross-check. Every note is played from that measured pitch, so a C is a C whichever sound plays it.
 - **Pick modes, variation and dice.** Pick a new sound per note, per beat or per bar. Add random pitch, octave, level, pan, start, reverse, filter, timing, ratchets, delay throws and more. Dice buttons re-roll slots, variation and effects.
-- **16-step arpeggiator**, including chiptune trills and pattern lanes, with a **touch step sequencer**: two lanes of 8 blocks, tap to turn steps on and off or to cycle through step types.
-- **Mod matrix:** 8 routes from two LFOs, velocity, mod wheel, random, arp ramp, note or pitch bend to 49 knobs.
-- **Filter, motion and a full FX chain:** drive and bitcrusher, chorus, phaser, delay, reverb, width and a limiter. Every FX page has its own **FX Preset** knob.
+- **16-step arpeggiator**, including chiptune trills and pattern lanes, with a **touch step sequencer**: tap a step to turn it on or off, or to cycle through the step types.
+- **MPCe pads:** each corner of a pad can play its own star, on MPCs whose pads feel where you touch them.
+- **Mod matrix:** 8 routes from two LFOs, velocity, mod wheel, random, arp ramp, note, pitch bend or the pad under your finger (pressure, left-right, up-down) to 49 knobs.
+- **Filter, motion and a full FX chain:** drive and bitcrusher, chorus, phaser, delay, reverb, width and a limiter. Every effect has its own presets.
 - **40 factory presets**, sorted by instrument type: Bass, 808, Piano, Keys, Bell, Pluck, Lead, Pad and Chip, plus the original 12 (Galaxy Bells, Chiptune Rush, Hyperpop Sparkle, Slushwave Dream, PlugnB Keys, Future R&B Pluck, K-pop Bright Arp, Velocity Zones, Bar by Bar, Lo-fi Toybox, Stacked Nebula, Glitch Ratchets).
 
 Demos, rendered by the plugin itself: [Chiptune arp](docs/audio/demo_chiptune_arp.mp3) · [Galaxy bells](docs/audio/demo_galaxy_bells.mp3) · [Hyperpop](docs/audio/demo_hyperpop.mp3)
@@ -58,32 +59,35 @@ cp Constellation.clap ~/.clap/
 cp -r Constellation.vst3 ~/.vst3/
 ```
 
-## New in 1.2
+## New in 1.3 (test build)
 
-![The STEPS page](docs/images/steps.png)
+A new touch interface. The sounds, the presets and the engine are the same, and projects made with 1.2 open as before.
 
-- **STEPS page (F5, 2nd tab).** The 16 arp steps as two lanes of 8 blocks. Each block shows the step type set on the PATTERN page (now the 3rd F5 tab), lights up as it plays, and dims past the pattern length.
-  - **Tap Mode On / Off:** a tap mutes or unmutes a step. An unmuted step comes back as the type it had.
-  - **Tap Mode Cycle:** each tap moves to the next type: Rest, On, Accent, Tie, Oct +, Oct -, Ratchet, Fifth.
-  - Tapping a step turns the arp on. Q1-Q16 turn the steps too.
-- **MOD and MOD 2 pages (F4, tabs 4 and 5).** 8 routes, each a Source, a Destination and a bipolar Amount.
-  - **Sources:** LFO A, LFO B, Velocity, Mod Wheel, Random (new value each note and each arp step), Arp Ramp, Note, Pitch Bend.
-  - **Destinations:** 49 knobs: filter, envelope, glide, vibrato, tremolo, auto pan, variation, arp gate / swing / accent, every FX amount, space, width, cuts, output and the 8 slot levels.
-  - Each LFO has Shape, Sync (free or tempo, 4 bars to 1/32) and Rate. Mods move the sound, not the knobs.
-- **FX Preset knob** on DRIVE (Warm Tube, Hard Clip, Wavefold, Bitcrush 8, Game Boy, Lo-fi Crunch, Blown Out), CHORUS (Classic, Ensemble, Jet Flanger, Tape Wobble, Wide Double, Slow Shimmer), PHASER (Classic, Slow Sweep, Fast Swirl, Deep Notch, Laser), DELAY (1/8 Ping-Pong, Dotted 8th, Quarter Echo, Slapback, Chip Echo, Dub Throw, Tape Wash) and REVERB (Room, Hall, Plate, Cathedral, Galaxy Space, Lo-fi Small). Turn it to load that effect's settings; "Manual" leaves the knobs alone.
-- **16 new built-in sounds:** 808 Boom, 808 Punch, 808 Dirty, Sub Bass, Reese Bass, Acid Bass, Chip Bass, Grand Piano, Lo-fi Piano, Toy Piano, Tubular Bell, Crystal Bell, Bright Pluck, Chip Lead, Chip Arp Major and Chip Bell. Basses are rendered low, so they stay full when played low.
-- **27 new presets by instrument type** (preset numbers 14-40; 1-13 are unchanged, so older projects open as before):
-  - **Bass:** Sub Deep, Reese Rumble, Acid Line, Pluck Groove
-  - **808:** Boom Glide, Punch Slide, Dirty Trap, Hyperpop Blown (legato glide for slides)
-  - **Piano / Keys:** Grand Room, Lo-fi Tape, Toy Box, Neo Soul EP
-  - **Bell:** Tubular Hall, Crystal Shimmer, Music Box Lullaby
-  - **Pluck:** Bright Stack, Koto Garden, Future Arp
-  - **Lead / Pad:** Sync Scream, Nebula Wash
-  - **Chip:** NES Hero Lead, Game Boy Arp, Boss Battle, 8-bit Bells, Arcade Bass, Pixel Trills, Overworld Theme
+Every slot is a stained-glass star creature that shows what kind of sound it holds: a whale is a bass, a harp is a pluck, a bell is a bell. Lit glass is on, a dotted outline is off, and the one that plays blazes.
+
+| Key | Page | What it is for |
+|---|---|---|
+| F1 | **SKY** | Tap a star to switch it. **New sky** rolls everything, the arrows step through the presets, HOLD stays on the star that is playing |
+| | **ROLL** | Roll only the sounds, the drift or the effects, and keep the stars you like |
+| F2 | **STAR** | One star: its sound, chance, level, pan, tuning, start and root |
+| | **PADS** | What the four corners of an MPCe pad play, with one big on/off button |
+| F3 | **PICK** | How the next star is picked |
+| | **DRIFT** | How much each note varies |
+| F4 | **STEPS** | The 16 arp steps as stars: higher steps sit higher |
+| F5 | **TONE** | A pad for tone and space, the filter, the envelope and the voices |
+| | **FINE** | Settings you rarely need |
+| | **MOTION** | The 8 mod routes and the two LFOs |
+| F6 | **SPACE** | Six effects as planets that grow as you turn them up |
 
 | | |
 |---|---|
-| ![MOD page](docs/images/mod.png) | ![DRIVE page with its FX Preset knob](docs/images/fx-preset.png) |
+| ![STAR page](docs/images/star.png) | ![PADS page](docs/images/pads.png) |
+| ![STEPS page](docs/images/steps.png) | ![TONE page](docs/images/tone.png) |
+| ![MOTION page](docs/images/motion.png) | ![SPACE page](docs/images/space.png) |
+
+- **MPCe pads.** On PADS, turn the pads on and choose a star for each corner. **Hit** plays the star of the corner you strike; **Slide** adds a star when you roll to its corner. The track's own MPE setting has to be on too. Off by default.
+- **Buttons act once per tap**, and the screen follows changes the plugin makes itself.
+- The Windows versions are still 1.2.0.
 
 ## Your one-shots
 
@@ -119,13 +123,15 @@ Copy the result to the root of your MPC drive, or to `Documents/ECHOSCAPE/` for 
 | [`thumbnails/plugin-manager-1280x628.png`](thumbnails/plugin-manager-1280x628.png) | 1280 × 628 | Plugin Manager catalog screenshot |
 | [`thumbnails/mpc-tile-270x110.png`](thumbnails/mpc-tile-270x110.png) | 270 × 110 | MPC Instruments browser tile |
 
-The catalog screenshot is drawn from the plugin's real skin (`mpc/skins/TUI.json`), with every value filled in by the plugin itself (Chiptune Rush preset). To redraw both images after a skin change, run [`tools/render_screens.py`](tools/render_screens.py) on a dump from the test host (`clap-host-test Constellation.clap --dump 2 Cutoff=0.74 Space=0.42`).
+The page pictures are drawn from the plugin's real skin (`mpc/skins/TUI.json`), with every value filled in by the plugin itself, by [`tools/preview.py`](tools/preview.py). The tile is drawn by [`mpc/skin/art/render.js`](mpc/skin/art/render.js).
 
 ## Building
 
 ### MPC
 
-`sh tools/package_mpc.sh` builds both MPC binaries with [zig](https://ziglang.org) (`pip install ziglang`) and packs `dist/Constellation-<version>-MPC.zip`.
+`sh tools/package_mpc.sh` builds both MPC binaries with [zig](https://ziglang.org) (`pip install ziglang`) and packs `dist/Constellation-<version>-MPC.zip`. `python3 tools/make_zips.py` then makes one zip per MPC generation.
+
+The touch pages are described in [`mpc/skin/art/pages.js`](mpc/skin/art/pages.js). After a change, run `node mpc/skin/art/render.js` (needs Playwright) and `python3 mpc/skin/build_skins.py` (needs Pillow).
 
 Or with the [MPC Plugin Builder SDK](https://github.com/Echoscape/mpc-plugin-builder-sdk):
 

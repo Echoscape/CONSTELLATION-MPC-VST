@@ -1,6 +1,6 @@
 # CONSTELLATION for the MPC (standalone) by ECHOSCAPE
 
-Constellation is a one-shot randomiser instrument. You load up to 8 one-shots into its slots (the "planets") and play melodies. Each note, or each beat, bar or chord, can switch to a different one-shot, and each hit gets its own small variations. There is also a 16-step arpeggiator and a full FX chain. All sounds and artwork are original ECHOSCAPE work.
+Constellation is a one-shot randomiser instrument. You load up to 8 one-shots into its slots (the "stars") and play melodies. Each note, or each beat, bar or chord, can switch to a different one-shot, and each hit gets its own small variations. There is also a 16-step arpeggiator and a full FX chain. All sounds and artwork are original ECHOSCAPE work.
 
 ## Build for the MPC Live III
 
@@ -13,18 +13,37 @@ python tools/build.py plugins/constellation
 * The command builds the arm32 and arm64 binaries and puts them in the folder **`ECHOSCAPE - VST - Constellation`**.
 * Copy that folder into **`VST2 Plugins`** at the root of the MPC drive.
 * On the MPC, load Constellation as a plugin instrument on a track.
-* The touch UI in `skins/` is already built. Only re-run `python plugins/constellation/skin/build_skins.py --sdk .` if you change the parameters, and run `python tools/build.py plugins/constellation --target native` first.
+* The touch UI in `skins/` is already built. To change it, edit `skin/art/pages.js`, then run `node skin/art/render.js` and `python3 skin/build_skins.py`.
 
-## v1.2: step sequencer, mod matrix, FX presets, new sounds and presets
+## v1.3: a new touch interface, and MPCe pads
 
-* **F5 STEPS** (2nd tab; PATTERN is now the 3rd): the 16 arp steps as two lanes of 8 blocks. Each block shows its step type, lights up while it plays, and dims past Arp Steps.
-  * **Tap Mode On / Off:** a tap mutes or unmutes the step.
-  * **Tap Mode Cycle:** each tap moves to the next step type.
-  * A tap turns the arp on. Q1-Q16 also turn the steps.
-* **F4 MOD / MOD 2:** 8 routes (Source, Dest, Amount) and two LFOs (Shape, Sync, Rate).
-* **F6 FX pages:** each has an FX Preset knob. "Manual" leaves the knobs alone.
-* **Sounds 33-48** are new: 808 Boom / Punch / Dirty, Sub, Reese, Acid and Chip Bass, Grand, Lo-fi and Toy Piano, Tubular and Crystal Bell, Bright Pluck, Chip Lead, Chip Arp Major and Chip Bell.
-* **Presets 14-40** are new, named by instrument type (Bass:, 808:, Piano:, Keys:, Bell:, Pluck:, Lead:, Pad:, Chip:).
+The sounds, presets and engine are the same as in 1.2, and projects made with 1.2 open as before.
+
+Every slot is a star creature that shows what kind of sound it holds. Lit glass is on, a dotted outline is off, and the one that plays blazes.
+
+| Key | Page | What it is for |
+|---|---|---|
+| F1 | SKY | Tap a star to switch it (an empty place gets a new sound). New sky rolls everything. The arrows step through the presets, and a tap on the name opens the list. HOLD (Freeze) stays on the current star |
+| | ROLL | New stars, New drift, New space or New sky, how much to change, where sounds come from, and which stars to keep (Lock) |
+| F2 | STAR | One star at a time: sound type, sound, chance (Weight), level, pan, tune, fine, start, root, reverse |
+| | PADS | What the four corners of an MPCe pad play |
+| F3 | PICK | Pick Mode, Change Every, Stack, Change Chance |
+| | DRIFT | The variation of each note, and the repeats (ratchets) |
+| F4 | STEPS | The arpeggiator and its 16 steps. A tap switches a step, or moves to the next step type with CYCLE on |
+| F5 | TONE | X = Cutoff, Y = Space, plus filter, envelope and voice mode |
+| | FINE | The filter LFO, vibrato / tremolo / pan speeds, key and velocity to filter, polyphony, bend range, fine tuning |
+| | MOTION | 8 mod routes, LFO A and B, vibrato, tremolo and auto pan |
+| F6 | SPACE | Drive, chorus, phaser, delay, reverb and output as six planets. Tap one to see its knobs and presets |
+
+**MPCe pads** (off by default):
+
+1. Turn on MPE in the track's own settings on the MPC.
+2. On PADS, tap PADS OFF so that it says PADS ON.
+3. Tap a corner to choose its star, or "Comet picks" to leave it to Pick Mode.
+
+* **Hit:** the corner you strike picks the star. **Slide:** rolling to another corner adds its star.
+* Pressing harder adds vibrato while PRESS HARDER TO WOBBLE is lit.
+* Pad Press, Pad Left-Right and Pad Up-Down are also sources on MOTION.
 
 ## v1.1: your own one-shot library, sorted by sound, always in key
 
@@ -44,9 +63,9 @@ Constellation reads one-shots (.wav) from these places:
 
 ### Playing by category
 
-* **S1–S8 Category** (on F2 SLOT pages) limits a slot to one category. **Sound** then steps only through that category, and picking a new category drops in a random sound from it. With **Any**, Sound steps through every sound, as in v1.0.
-* **Dice:** **Dice Slots** rolls each slot inside its own category.
-* **Dice Category** (on the F3 DICE page) limits the dice for slots that are set to Any.
+* **S1–S8 Category** (**Sound type** on F2 STAR) limits a slot to one category. **Sound** then steps only through that category, and picking a new category drops in a random sound from it. With **Any**, Sound steps through every sound, as in v1.0.
+* **Dice:** **New stars** rolls each slot inside its own category.
+* **Sound type** on the ROLL page limits the dice for slots that are set to Any.
 
 ### Always in key
 
@@ -54,8 +73,8 @@ Each one-shot's pitch is measured, fine tuning included, and every note is trans
 
 * **How the pitch is measured:** several analysis windows after the attack, with a guard against octave errors. It is cross-checked against any key in the file name, such as `(C)`, `- F#`, `(G6)` or `Amin`.
 * **The slot's info line** shows the result, for example "C#3 1.2s Pluck". A `?` means no pitch was found.
-* **Root:** on the SLOT page, sets the pitch yourself.
-* **Fine Tune** (on the DICE page):
+* **Root:** on the STAR page, sets the pitch yourself.
+* **Fine Tune** (on the FINE page):
   * **Exact** corrects each sample's cents.
   * **Semitone** ignores the cents.
 * **Test result:** in my test, every sound in every category came out at the right note when played on MIDI note 60.
@@ -87,11 +106,11 @@ Each slot's **Sound** knob runs through three lists in this order:
 
 More about samples:
 * **Length:** WAVs are used up to 8 seconds.
-* **Root note:** each WAV's root note is detected automatically. The slot's info line shows the note and the length; a `?` means no clear pitch was found and C3 was assumed. To set the note yourself, use **Root** on the SLOT page.
+* **Root note:** each WAV's root note is detected automatically. The slot's info line shows the note and the length; a `?` means no clear pitch was found and C3 was assumed. To set the note yourself, use **Root** on the STAR page.
 * **Background work:** loading and pitch detection run on a background thread, never in the audio thread.
 * **Projects:** a project saves the file behind each slot, so the slots come back even if you add more WAVs later.
 
-## Picking: which planet plays
+## Picking: which star plays
 
 **Pick Mode** options:
 
@@ -113,7 +132,7 @@ Other pick controls:
 * **Change Chance:** how likely a change is when one is due.
 * **Freeze:** keeps the current slot.
 
-## Variation (F3 VARY / VARY 2)
+## Variation (F3 DRIFT)
 
 Each hit can get random amounts of:
 * pitch drift, octave jumps (choose the range), level and pan;
@@ -122,42 +141,22 @@ Each hit can get random amounts of:
 * ratchets (chance, rate and count);
 * delay throws, crush spikes and glide.
 
-## Arpeggiator (F5 ARP / PATTERN)
+## Arpeggiator (F4 STEPS)
 
 * **Modes:** Up, Down, Up-Down, Down-Up, Random, As Played, Chord, Converge, Diverge, Pinky, Thumb and **Chip Trill** (root, octave, fifth, octave on each held note, in the style of game music).
 * **Rate:** 1/2 to 1/32T, with swing, gate and 1–4 octaves.
 * **Latch:** keeps the arp running after you let go of the keys.
 * **Pattern:** a 16-step lane. Each step can be Rest, On, Accent, Tie, Oct +, Oct -, Ratchet or Fifth.
-* **Arp New Slot:** picks a new planet on every arp step.
+* **Arp New Slot:** picks a new star on every arp step.
 * **Sync:** the arp follows the MPC tempo when the transport runs, and runs on its own clock when it doesn't.
 
-## Dice (F1, or F3 DICE)
+## Rolling (F1 SKY and ROLL)
 
-* **SLOTS** rolls new sounds for the unlocked slots, from the source set by **Dice Source**: everything, built-in only, your samples or project pools.
-* **VARY** rolls the variation amounts.
-* **FX** rolls the effects.
-* **ALL** rolls all three and also the pick behaviour.
-* **Dice Amount** sets how wild the rolls are. **Lock** a slot on the DICE page to keep it.
-
-## PERFORM page (F1)
-
-* **8 planets:** each shows its sound, root note and length, with an On switch. A planet lights up when it plays.
-* **Orbit:** a comet steps around the orbit on every hit, and the number of the slot playing now sits in the middle.
-* **Controls:** Pick Mode, Change Every, Stack and Chance readouts, plus Freeze, Arp, Latch, and the arp mode and rate.
-* **Arp lane:** the 16 step types, with a playhead.
-* **XY pad:** X = Cutoff (Q-Link 1), Y = Space (Q-Link 2), where Space adds delay and reverb.
-  * **Q-Link 3 = XY Strip** moves both along a path set by **Strip Path**: Diagonal, Cutoff, Space or Orbit.
-  * To use it from the touch strip, press TOUCH STRIP until it shows Q-LINK, touch Q-Link 3, then slide.
-
-## Other pages
-
-| Key | Pages |
-|---|---|
-| F2 | SLOT 1–8: sound, on, weight, level, pan, tune, fine, root, start, reverse, lock, info |
-| F3 | PICK, VARY, VARY 2, DICE |
-| F4 | VOICE (poly/mono/legato/one-shot, glide, ADSR, velocity, transpose, bend), FILTER (LP 12/24, band pass, high pass, notch, vowel; envelope, key/velocity, drive), MOTION (LFO to cutoff, vibrato, tremolo, auto-pan) |
-| F5 | ARP, PATTERN |
-| F6 | DRIVE (4 types + bitcrusher), CHORUS (5 modes), PHASER, DELAY (sync/ms, ping-pong), REVERB, MASTER (space, width, low/high cut, limiter, output) |
+* **New stars** rolls new sounds for the stars you don't keep, from the source set by **Roll from**: everything, built-in only, your samples or project pools.
+* **New drift** rolls the variation amounts.
+* **New space** rolls the effects.
+* **New sky** rolls all three and also the pick behaviour.
+* **How much** sets how wild the rolls are. Tap a star on ROLL to keep its sound.
 
 ## Factory presets
 

@@ -50,12 +50,6 @@
   #include <unistd.h>
 #endif
 
-#if defined(MPC_DESKTOP)
-// ECHOSCAPE desktop builds (CLAP / VST3): the bridge supplies a user-writable folder
-// (Documents/ECHOSCAPE/<Name>) instead of the folder the binary was loaded from.
-namespace mpc { namespace desktop { std::string pluginFolder(); } }
-#endif
-
 namespace mpc {
 namespace detail {
 
@@ -145,20 +139,26 @@ inline std::string computePluginFolder()
 {
     if (const char* env = std::getenv("MPC_PLUGIN_FOLDER"))
         if (env[0] != '\0') return normaliseSlashes(env);
-#if defined(MPC_DESKTOP)
-    {
-        const std::string d = mpc::desktop::pluginFolder();
-        if (!d.empty()) return normaliseSlashes(d);
-    }
-#endif
 
     const std::string lib = normaliseSlashes(libraryPath());
     if (lib.empty()) return std::string();
 
     std::string dir = parentOf(lib);
-    // macOS desktop bundle: Name.vst/Contents/MacOS/<binary>; files live in Contents/Resources.
+    // macOS desktop bundle: <plugin folder>/VST/macOS-arm64/Name.vst/Contents/MacOS/<binary>. The files are in the
+    // plugin folder (found by its plugin.json), or else in the bundle's Contents/Resources.
     if (baseNameOf(dir) == "MacOS" && baseNameOf(parentOf(dir)) == "Contents")
-        return parentOf(dir) + "/Resources";
+    {
+        const std::string contents = parentOf(dir);
+        std::string d = parentOf(parentOf(contents));   // the folder that holds the .vst
+        for (int level = 0; level < 4 && !d.empty(); ++level)
+        {
+            if (fileExists(d + "/plugin.json")) return d;
+            const std::string next = parentOf(d);
+            if (next == d) break;
+            d = next;
+        }
+        return contents + "/Resources";
+    }
     std::string d = dir;
     for (int level = 0; level < 4 && !d.empty(); ++level)   // plugin.json marks the plugin folder
     {

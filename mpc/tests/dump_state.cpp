@@ -1,5 +1,6 @@
-// Prints the plugin's state the way the desktop test host's --dump does, for tools/render_screens.py:
+// Prints the plugin's state the way the desktop test host's --dump does, for tools/preview.py:
 //   dump_state <preset> [Name=value ...] [play]      (values are plain values)
+#define CONSTELLATION_MPC_SCREEN
 #include "../src/Constellation.cpp"
 int main (int argc, char** argv)
 {
@@ -17,6 +18,7 @@ int main (int argc, char** argv)
     bool play = false;
     for (int k = 2; k < argc; ++k) { std::string kv = argv[k]; if (kv == "play") { play = true; continue; }
         const size_t eq = kv.find ('='); const int i = c.paramIndex (kv.substr (0, eq)); if (i >= 0) c.set (i, (float) std::atof (kv.c_str() + eq + 1)); run (1); }
+    c.waitIdle();
     run ((int) (2.3 * 44100 / 256));
     if (play) for (int k : { 60, 64, 67 }) run (20, k);
     for (int i = 0; i < c.numParams(); ++i)
