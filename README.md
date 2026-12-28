@@ -156,7 +156,7 @@ cmake --build build
 Windows binaries are built with MinGW-w64. You can build them natively, or cross-compile from Linux:
 
 ```sh
-cmake -S desktop -B build-win -DCMAKE_TOOLCHAIN_FILE=desktop/cmake/mingw-w64-x86_64.cmake
+cmake -S desktop -B build-win -DCMAKE_TOOLCHAIN_FILE=$PWD/desktop/cmake/mingw-w64-x86_64.cmake
 cmake --build build-win
 ```
 
