@@ -30,7 +30,7 @@ jobs:
       - name: Install MinGW-w64
         run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
       - name: Configure
-        run: cmake -S desktop -B build-win -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=desktop/cmake/mingw-w64-x86_64.cmake
+        run: cmake -S desktop -B build-win -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/desktop/cmake/mingw-w64-x86_64.cmake
       - name: Build
         run: cmake --build build-win -j 4
       - uses: actions/upload-artifact@v4

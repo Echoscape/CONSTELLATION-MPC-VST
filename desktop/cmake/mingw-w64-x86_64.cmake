@@ -1,5 +1,5 @@
 # Cross-compile the Windows VST3 / CLAP from Linux with MinGW-w64:
-#   cmake -S desktop -B build-win -DCMAKE_TOOLCHAIN_FILE=desktop/cmake/mingw-w64-x86_64.cmake
+#   cmake -S desktop -B build-win -DCMAKE_TOOLCHAIN_FILE=$PWD/desktop/cmake/mingw-w64-x86_64.cmake
 set(CMAKE_SYSTEM_NAME Windows)
 set(CMAKE_SYSTEM_PROCESSOR x86_64)
 set(CMAKE_C_COMPILER x86_64-w64-mingw32-gcc-posix)
