@@ -26,17 +26,17 @@ Demos, rendered by the plugin itself: [Chiptune arp](docs/audio/demo_chiptune_ar
 
 ## Downloads
 
-### Constellation 1.2.0: one zip per platform
+### Constellation 1.3.0 for the MPC, 1.2.0 for Windows
 
 | File | For |
 |---|---|
-| [Constellation-1.2.0-MPC-Gen1.zip](dist/Constellation-1.2.0-MPC-Gen1.zip) | MPC standalone, 32-bit models (Live, Live II, One, X, Key 61, Force) |
-| [Constellation-1.2.0-MPC-Gen2.zip](dist/Constellation-1.2.0-MPC-Gen2.zip) | MPC standalone, 64-bit models (Live 3, One gen2 and newer) |
+| [Constellation-1.3.0-MPC-Gen1.zip](dist/Constellation-1.3.0-MPC-Gen1.zip) | MPC standalone, 32-bit models (Live, Live II, One, X, Key 61, Force) |
+| [Constellation-1.3.0-MPC-Gen2.zip](dist/Constellation-1.3.0-MPC-Gen2.zip) | MPC standalone, 64-bit models (Live 3, One gen2 and newer) |
 | [Constellation-1.2.0-Windows-VST3.zip](dist/Constellation-1.2.0-Windows-VST3.zip) | Windows 64-bit DAWs, VST3 |
 | [Constellation-1.2.0-Windows-CLAP.zip](dist/Constellation-1.2.0-Windows-CLAP.zip) | Windows 64-bit DAWs, CLAP |
 
 Each zip has an INSTALL.txt. Not sure which MPC zip you need? Install from the ECHOSCAPE Plugin Store, which works on every model.
-The Windows versions open the plugin's own MPC touch-screen skin in their window (75% to 200% size): drag knobs (Shift for fine moves), double-click to reset, right-click a stepped control for its list of values.
+The Windows versions (still 1.2.0, with the earlier pages) open the plugin's own MPC touch-screen skin in their window (75% to 200% size): drag knobs (Shift for fine moves), double-click to reset, right-click a stepped control for its list of values.
 
 ### Install on the MPC
 
@@ -59,7 +59,7 @@ cp Constellation.clap ~/.clap/
 cp -r Constellation.vst3 ~/.vst3/
 ```
 
-## New in 1.3 (test build)
+## New in 1.3
 
 A new touch interface. The sounds, the presets and the engine are the same, and projects made with 1.2 open as before.
 
